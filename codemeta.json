@@ -1,0 +1,39 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "CertFlow",
+  "description": "Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler with Pure-Init Lean 4.37.0 proofs, C++20 AVX-512F EVEX directed-rounding kernels, static sm_89 PTX KernelGuard WF1-WF5 emitter, and Z3 FP32 verification.",
+  "version": "1.0.0",
+  "datePublished": "2026-12-16",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0"
+  ],
+  "codeRepository": "https://github.com/inSeas0n/certflow-frontier",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "C++20",
+    "Python",
+    "CUDA PTX"
+  ],
+  "keywords": [
+    "formal-verification",
+    "neural-network-verification",
+    "lean4",
+    "avx512",
+    "outward-rounding",
+    "deeppoly",
+    "rellens",
+    "quantization"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com"
+    }
+  ]
+}

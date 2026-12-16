@@ -1,0 +1,53 @@
+[project]
+name = "certflow"
+version = "1.0.0"
+description = "Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler (Lean 4.37.0 + AVX-512F EVEX + Static sm_89 PTX)"
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [
+  { name = "Jordan D. Endres", email = "jdendres93@gmail.com" },
+]
+keywords = [
+  "formal-verification",
+  "neural-network-verification",
+  "lean4",
+  "avx512",
+  "outward-rounding",
+  "deeppoly",
+  "quantization",
+  "z3",
+]
+dependencies = [
+  "numpy>=2.2.0",
+  "z3-solver>=4.14.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.11.0",
+  "ty>=0.0.1a0",
+]
+
+[build-system]
+requires = ["hatchling>=1.26.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/certflow"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = ["-v"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+
+[tool.ty.environment]
+extra-paths = ["."]

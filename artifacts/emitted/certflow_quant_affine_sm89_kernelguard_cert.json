@@ -1,0 +1,83 @@
+{
+  "kernel_name": "certflow_quant_affine_outward_sm89",
+  "arch": "sm_89",
+  "zero_header_nvrtc_ready": true,
+  "tile_size": 256,
+  "block_dim": 256,
+  "wf1_directed_rounding_only": true,
+  "wf2_shared_tile_bounded": true,
+  "wf3_raw_barrier_verified": true,
+  "wf4_war_barrier_verified": true,
+  "wf5_uniform_barrier_control": true,
+  "schedule_ops": [
+    {
+      "op": "storeShared",
+      "slot": 0
+    },
+    {
+      "op": "syncThreads"
+    },
+    {
+      "op": "loadShared",
+      "slot": 0
+    },
+    {
+      "op": "boundMul",
+      "mode": "RP"
+    },
+    {
+      "op": "boundMul",
+      "mode": "RM"
+    },
+    {
+      "op": "boundAdd",
+      "mode": "RM"
+    },
+    {
+      "op": "boundMul",
+      "mode": "RP"
+    },
+    {
+      "op": "boundAdd",
+      "mode": "RP"
+    },
+    {
+      "op": "syncThreads"
+    },
+    {
+      "op": "storeShared",
+      "slot": 0
+    },
+    {
+      "op": "syncThreads"
+    },
+    {
+      "op": "loadShared",
+      "slot": 0
+    },
+    {
+      "op": "boundAdd",
+      "mode": "RM"
+    },
+    {
+      "op": "boundAdd",
+      "mode": "RP"
+    },
+    {
+      "op": "syncThreads"
+    },
+    {
+      "op": "storeShared",
+      "slot": 0
+    },
+    {
+      "op": "syncThreads"
+    },
+    {
+      "op": "loadShared",
+      "slot": 0
+    }
+  ],
+  "source_sha256": "3897d22bb6bc8a4d86c3bf3105d9120cd2c3032a4a515276973fa9a550bcc58a",
+  "gpu_launches_executed": 0
+}

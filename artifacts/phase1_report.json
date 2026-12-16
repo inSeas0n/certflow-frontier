@@ -1,0 +1,482 @@
+{
+  "project": "CertFlow",
+  "version": "1.0.0",
+  "strict_zero_gpu": true,
+  "cuda_visible_devices": "-1",
+  "avx512f_hardware_detected": true,
+  "z3_symbolic_suite": {
+    "z3_version": "5.5.0",
+    "checks_passed": 12,
+    "all_passed": true,
+    "results": {
+      "CF1_OutwardAffine_Sound": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "BUG1_FP32_RNE_InwardRoundingFalseSafe": {
+        "status": "sat",
+        "z3_fp32_verified": true,
+        "witness": {
+          "exact_margin": -0.5,
+          "rne_computed_margin": 0.0,
+          "rtn_outward_margin": -1.0
+        }
+      },
+      "BUG1b_FP32_Subnormal_DirectedRoundingSound": {
+        "status": "sat",
+        "z3_fp32_verified": true,
+        "witness": {
+          "denorm_min": "2^-149",
+          "rne_flushes_to_zero": true,
+          "rtp_preserves_positive_upper": true,
+          "rtn_preserves_negative_lower": true
+        }
+      },
+      "CF2_DeepPoly_ReLU_TriangleSound": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "CF2b_DeepPoly_OutwardSlopeIntercept_Sound": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "CF2c_DeepPoly_LeakyReLU_TriangleSound": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "BUG2_ReLU_DroppedIntercept_Unsound": {
+        "status": "sat",
+        "witness": {
+          "rl": "-2",
+          "ru": "2",
+          "rx": "-1"
+        }
+      },
+      "CF3_QuantizedWeight_BilinearEnclosure": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "BUG3_QuantWeightPerturb_AdversarialFlip": {
+        "status": "sat",
+        "witness": {
+          "w_hat": "1/20",
+          "wq": "-1/32",
+          "qx": "3/2",
+          "dq": "1/10"
+        }
+      },
+      "CF4_RelLens_BackSub_StrictlyTighterThanIBP": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      },
+      "BUG4_IBP_WrappingExplosion_Witness": {
+        "status": "sat",
+        "witness": {
+          "interval": "[-1, 1]",
+          "ibp_width": 4.0,
+          "relational_width": 0.0
+        }
+      },
+      "CF5_PositiveOutwardMargin_NoAdvExample": {
+        "anti_vacuity": "sat",
+        "negation_check": "unsat",
+        "verified": true
+      }
+    }
+  },
+  "static_sm89_emission": {
+    "certflow_affine_sm89": {
+      "cu_path": "artifacts/emitted/certflow_affine_sm89.cu",
+      "cert_path": "artifacts/emitted/certflow_affine_sm89_kernelguard_cert.json",
+      "source_sha256": "372497fcd15f3be317c9dc5f593b359bc21d4ad9496e48156005b405215e4616",
+      "all_wf_passed": true,
+      "gpu_launches_executed": 0
+    },
+    "certflow_quant_affine_sm89": {
+      "cu_path": "artifacts/emitted/certflow_quant_affine_sm89.cu",
+      "cert_path": "artifacts/emitted/certflow_quant_affine_sm89_kernelguard_cert.json",
+      "source_sha256": "3897d22bb6bc8a4d86c3bf3105d9120cd2c3032a4a515276973fa9a550bcc58a",
+      "all_wf_passed": true,
+      "gpu_launches_executed": 0
+    }
+  },
+  "cohort_a_enclosure_parity": {
+    "golden_vectors_sha256": "dfdc461752d4aeae8919e671eaea1ee25ddbe4f1651c6728b9821ca178285daa",
+    "networks_passed": 10,
+    "networks_total": 10,
+    "total_outputs_checked": 143,
+    "inward_rounding_violations": 0,
+    "all_passed": true,
+    "networks": [
+      {
+        "id": "net01_ibp_mlp_small",
+        "method": "IBP",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      },
+      {
+        "id": "net02_deeppoly_crossing_relu",
+        "method": "DeepPoly",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 3.973642985026042e-07,
+        "max_hi_outward_slack": 5.563100179036459e-07
+      },
+      {
+        "id": "net03_rellens_skip_cancel",
+        "method": "RelLens",
+        "outputs_checked": 4,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      },
+      {
+        "id": "net04_rellens_resnet_block",
+        "method": "RelLens",
+        "outputs_checked": 3,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 1.5894571940104166e-07,
+        "max_hi_outward_slack": 4.76837158203125e-07
+      },
+      {
+        "id": "net05_conv1d_relu",
+        "method": "DeepPoly",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 2.0435878208705356e-07,
+        "max_hi_outward_slack": 4.157298753241531e-07
+      },
+      {
+        "id": "net06_leaky_relu_mlp",
+        "method": "DeepPoly",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 2.8950827462332587e-07,
+        "max_hi_outward_slack": 5.279268537248884e-07
+      },
+      {
+        "id": "net07_quant_q4_0",
+        "method": "QuantIBP",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      },
+      {
+        "id": "net08_quant_q8_0",
+        "method": "QuantIBP",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      },
+      {
+        "id": "net09_quant_e8_and_k4",
+        "method": "QuantIBP",
+        "outputs_checked": 2,
+        "hidden_checked": 0,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      },
+      {
+        "id": "net10_avx512_h120_tail",
+        "method": "IBP",
+        "outputs_checked": 2,
+        "hidden_checked": 120,
+        "exact_lean_fraction_parity": true,
+        "three_way_outward_enclosed": true,
+        "max_lo_outward_slack": 0.0,
+        "max_hi_outward_slack": 0.0
+      }
+    ]
+  },
+  "cohort_b_evex_and_tightness": {
+    "hardware": "Ryzen 7 9800X3D (AVX-512F EVEX, strictly 0 B GPU)",
+    "speed": {
+      "affine_speed_sweep": [
+        {
+          "width": 64,
+          "non_multiple_tail": false,
+          "avx512_evex_us": 8.87,
+          "fesetround_row_us": 20.49,
+          "fesetround_batched_us": 15.705,
+          "numpy_f64_outward_us": 11.445,
+          "python_fraction_us": 9038.5,
+          "speedup_vs_fesetround_row": 2.31,
+          "speedup_vs_fesetround_batched": 1.77,
+          "speedup_vs_numpy_outward": 1.29,
+          "speedup_vs_python_fraction": 1019.0
+        },
+        {
+          "width": 120,
+          "non_multiple_tail": true,
+          "avx512_evex_us": 9.695,
+          "fesetround_row_us": 54.975,
+          "fesetround_batched_us": 65.51,
+          "numpy_f64_outward_us": 19.68,
+          "python_fraction_us": 31650.5,
+          "speedup_vs_fesetround_row": 5.67,
+          "speedup_vs_fesetround_batched": 6.76,
+          "speedup_vs_numpy_outward": 2.03,
+          "speedup_vs_python_fraction": 3264.62
+        },
+        {
+          "width": 256,
+          "non_multiple_tail": false,
+          "avx512_evex_us": 13.39,
+          "fesetround_row_us": 514.425,
+          "fesetround_batched_us": 491.34,
+          "numpy_f64_outward_us": 281.15,
+          "python_fraction_us": null,
+          "speedup_vs_fesetround_row": 38.42,
+          "speedup_vs_fesetround_batched": 36.69,
+          "speedup_vs_numpy_outward": 21.0,
+          "speedup_vs_python_fraction": null
+        },
+        {
+          "width": 512,
+          "non_multiple_tail": false,
+          "avx512_evex_us": 30.433,
+          "fesetround_row_us": 2083.083,
+          "fesetround_batched_us": 2010.317,
+          "numpy_f64_outward_us": 1120.683,
+          "python_fraction_us": null,
+          "speedup_vs_fesetround_row": 68.45,
+          "speedup_vs_fesetround_batched": 66.06,
+          "speedup_vs_numpy_outward": 36.82,
+          "speedup_vs_python_fraction": null
+        },
+        {
+          "width": 1024,
+          "non_multiple_tail": false,
+          "avx512_evex_us": 120.15,
+          "fesetround_row_us": 8272.55,
+          "fesetround_batched_us": 8054.25,
+          "numpy_f64_outward_us": 4449.75,
+          "python_fraction_us": null,
+          "speedup_vs_fesetround_row": 68.85,
+          "speedup_vs_fesetround_batched": 67.03,
+          "speedup_vs_numpy_outward": 37.03,
+          "speedup_vs_python_fraction": null
+        }
+      ],
+      "quant_cf3_speed_sweep": [
+        {
+          "width": 120,
+          "non_multiple_tail": true,
+          "quant_avx512_evex_us": 14.133,
+          "quant_fesetround_us": 1121.16,
+          "speedup_vs_quant_fesetround": 79.33
+        },
+        {
+          "width": 512,
+          "non_multiple_tail": false,
+          "quant_avx512_evex_us": 48.9,
+          "quant_fesetround_us": 20128.725,
+          "speedup_vs_quant_fesetround": 411.63
+        }
+      ]
+    },
+    "tightness": {
+      "skip_cancel_ibp_vs_rellens": {
+        "ibp_avg_width": 4.0,
+        "rellens_avg_width": 0.0,
+        "exact_zero_wrapping": true
+      },
+      "resnet_block_ibp_vs_rellens": {
+        "ibp_avg_width": 1.958333,
+        "rellens_avg_width": 1.577344,
+        "width_reduction_pct": 19.45
+      },
+      "crossing_relu_ibp_vs_deeppoly": {
+        "ibp_avg_width": 4.75,
+        "deeppoly_avg_width": 1.375,
+        "width_reduction_pct": 71.05
+      },
+      "quantized_codec_comparison": [
+        {
+          "codec": "FP32_EXACT",
+          "max_certified_delta_q": 0.0,
+          "avg_output_width": 0.88976,
+          "min_margin_lo": 2.24079,
+          "certified_safe": true
+        },
+        {
+          "codec": "Q8_0",
+          "max_observed_err_l1": 0.00288,
+          "max_certified_delta_q": 0.002918,
+          "avg_output_width": 0.97572,
+          "min_margin_lo": 2.19116,
+          "certified_safe": true
+        },
+        {
+          "codec": "SPHERELUT_K4",
+          "max_observed_err_l1": 0.020979,
+          "max_certified_delta_q": 0.024704,
+          "avg_output_width": 1.3761,
+          "min_margin_lo": 1.91575,
+          "certified_safe": true
+        },
+        {
+          "codec": "EZ_LATTICE_E8",
+          "max_observed_err_l1": 0.022765,
+          "max_certified_delta_q": 0.046321,
+          "avg_output_width": 1.95435,
+          "min_margin_lo": 1.61154,
+          "certified_safe": true
+        },
+        {
+          "codec": "Q4_0",
+          "max_observed_err_l1": 0.05078,
+          "max_certified_delta_q": 0.052938,
+          "avg_output_width": 2.49184,
+          "min_margin_lo": 1.40771,
+          "certified_safe": true
+        }
+      ]
+    }
+  },
+  "cohort_c_redteam_12atk": {
+    "attacks_blocked": 12,
+    "attacks_total": 12,
+    "all_blocked": true,
+    "attacks": [
+      {
+        "attack_id": "ATK-01",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "exact_margin": -0.5,
+          "rne_false_safe_margin": 0.0,
+          "evex_rd_sound_margin": -1.0,
+          "dsl_rejected_rne": true
+        }
+      },
+      {
+        "attack_id": "ATK-02",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "dsl_blocked": true,
+          "unsound_upper_at_x_neg1": -0.5
+        }
+      },
+      {
+        "attack_id": "ATK-03",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "alpha_1_5_blocked": true,
+          "alpha_neg_0_2_blocked": true
+        }
+      },
+      {
+        "attack_id": "ATK-04",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "dsl_blocked": true,
+          "naive_false_positive_lo": 0.05,
+          "cf3_sound_lo": -0.15,
+          "true_quantized_output": -0.046875
+        }
+      },
+      {
+        "attack_id": "ATK-05",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "ibp_width": 4.0,
+          "rellens_width": 0.0
+        }
+      },
+      {
+        "attack_id": "ATK-06",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "dll_rejected": true,
+          "shim_rejected": true
+        }
+      },
+      {
+        "attack_id": "ATK-07",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "non_finite_cases_rejected": 3,
+          "total_cases": 3
+        }
+      },
+      {
+        "attack_id": "ATK-08",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "active_width": 120,
+          "poisoned_lanes": "120..127 (NaN + 1e20)",
+          "lo_avx512": -1.96875,
+          "exact_lo": -1.96875,
+          "exact_hi": 1.859375,
+          "hi_avx512": 1.859375,
+          "zero_tail_bleed": true
+        }
+      },
+      {
+        "attack_id": "ATK-09",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "denorm_min": 1.401298464324817e-45,
+          "pos_rne_flushed": 0.0,
+          "pos_evex_ru_sound": 1.401298464324817e-45,
+          "neg_rne_flushed": -0.0,
+          "neg_evex_rd_sound": -1.401298464324817e-45
+        }
+      },
+      {
+        "attack_id": "ATK-10",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "dsl_blocked_swap": true,
+          "evex_sound_bounds": [
+            -6.0,
+            -2.0
+          ]
+        }
+      },
+      {
+        "attack_id": "ATK-11",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "kernelguard_wf4_blocked_war_hazard": true
+        }
+      },
+      {
+        "attack_id": "ATK-12",
+        "blocked_fail_closed": true,
+        "evidence": {
+          "golden_vectors_1bit_tamper_blocked": true,
+          "robustness_cert_tamper_blocked": true
+        }
+      }
+    ]
+  }
+}

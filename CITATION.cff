@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use CertFlow in research or verification pipelines, please cite it using the metadata below."
+title: "CertFlow: Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler"
+type: software
+version: "1.0.0"
+date-released: "2026-12-16"
+authors:
+  - family-names: "Endres"
+    given-names: "Jordan D."
+    email: "jdendres93@gmail.com"
+    orcid: "https://orcid.org/0009-0007-1081-324X"
+repository-code: "https://github.com/inSeas0n/certflow-frontier"
+url: "https://jordanendres.com"
+license:
+  - MIT
+  - CC0-1.0
+keywords:
+  - formal verification
+  - neural network verification
+  - Lean 4
+  - AVX-512
+  - directed rounding
+  - DeepPoly
+  - RelLens
+  - quantization
+abstract: >-
+  CertFlow v1.0.0 is a proof-carrying outward-rounded and quantized deep neural network
+  certifier compiler combining a 5-module Pure-Init Lean 4.37.0 proof tower, Z3 QF_NRA
+  and IEEE-754 FP(8, 24) solver verification, zero-flush C++20 AVX-512F EVEX static
+  directed-rounding ({rd-sae}/{ru-sae}) kernels, static sm_89 PTX KernelGuard WF1-WF5
+  schedule certification, and 3-way Lean/AVX-512/Python Fraction soundness enclosure parity.

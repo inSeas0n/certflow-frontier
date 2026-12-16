@@ -1,0 +1,38 @@
+{
+  "title": "CertFlow: Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler",
+  "description": "Proof-carrying outward-rounded and quantized deep neural network certifier compiler combining a 5-module Pure-Init Lean 4.37.0 proof tower, Z3 QF_NRA + IEEE-754 FP(8, 24) checks, zero-flush C++20 AVX-512F EVEX static directed-rounding kernels, static sm_89 PTX KernelGuard WF1-WF5 schedule certification, and 3-way Lean/AVX-512/Fraction soundness enclosure refinement. Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC or Google DeepMind.",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-16",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "keywords": [
+    "formal verification",
+    "neural network certification",
+    "Lean 4",
+    "AVX-512",
+    "directed rounding",
+    "DeepPoly",
+    "RelLens",
+    "quantization",
+    "Z3"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/inSeas0n/certflow-frontier",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

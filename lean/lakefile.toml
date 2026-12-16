@@ -1,0 +1,12 @@
+name = "certflow"
+version = "1.0.0"
+defaultTargets = ["CertFlow"]
+
+[leanOptions]
+warningAsError = true
+warn.sorry = true
+linter.unusedSimpArgs = true
+linter.unusedVariables = true
+
+[[lean_lib]]
+name = "CertFlow"
