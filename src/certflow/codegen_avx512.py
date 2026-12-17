@@ -8,6 +8,8 @@ All ctypes entrypoints bind explicit argtypes and restype (never default c_int).
 from __future__ import annotations
 
 import ctypes
+import os
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -85,8 +87,35 @@ def build_avx512_dll(
     dll_path: Path = DEFAULT_DLL_PATH,
     vcvars_bat: Path = DEFAULT_VCVARS_BAT,
 ) -> Path:
-    """Compile csrc/certflow_kernels.cpp -> artifacts/build/certflow_kernels.dll via MSVC."""
+    """Compile csrc/certflow_kernels.cpp -> artifacts/build/certflow_kernels.dll (MSVC or g++)."""
     dll_path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        compiler = shutil.which("g++") or shutil.which("clang++")
+        if not compiler:
+            raise RuntimeError("No C++20 compiler found (g++/clang++)")
+        proc = subprocess.run(
+            [
+                compiler,
+                "-O2",
+                "-std=c++20",
+                "-ffp-contract=off",
+                "-frounding-math",
+                "-shared",
+                "-fPIC",
+                str(cpp_path),
+                "-o",
+                str(dll_path),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=str(_REPO_ROOT),
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"POSIX C++20 build failed (rc={proc.returncode}):\n{proc.stdout}\n{proc.stderr}"
+            )
+        return dll_path
     obj_path = dll_path.with_suffix(".obj")
     if not vcvars_bat.exists():
         raise FileNotFoundError(f"VS 2022 BuildTools vcvars64.bat not found: {vcvars_bat}")

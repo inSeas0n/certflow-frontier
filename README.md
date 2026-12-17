@@ -1,3 +1,15 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+    <img alt="certflow-frontier — Verified Results Overview" src="assets/hero-light.svg" width="100%">
+  </picture>
+</p>
+
+<!-- fleet:constellation:start -->
+> **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`reltaylor-fp`](https://github.com/inSeas0n/reltaylor-fp) · [`relu-cone-packing`](https://github.com/inSeas0n/relu-cone-packing) · [`safebarrier-av`](https://github.com/inSeas0n/safebarrier-av) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
+<!-- fleet:constellation:end -->
+
 # CertFlow v1.0.0
 
 **Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler** combining a 5-module Pure-`Init` Lean `4.37.0` proof tower, Z3 `QF_NRA` + IEEE-754 `FP(8, 24)` verification, zero-flush C++20 AVX-512F EVEX static directed-rounding (`{rd-sae}` / `{ru-sae}`) kernels, static zero-header `sm_89` PTX (`KernelGuard` `WF1`–`WF5`) schedule certification, and 3-way Lean ↔ AVX-512F ↔ Python `Fraction` soundness enclosure parity.

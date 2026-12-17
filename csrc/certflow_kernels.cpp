@@ -40,11 +40,25 @@
 #endif
 #include <immintrin.h>
 
+#if defined(_MSC_VER) || defined(__AVX512F__)
+  #define CERTFLOW_COMPILE_AVX512 1
+#else
+  #define CERTFLOW_COMPILE_AVX512 0
+#endif
+
+#if defined(_MSC_VER)
+  #define CERTFLOW_NOINLINE __declspec(noinline)
+#else
+  #define CERTFLOW_NOINLINE __attribute__((noinline))
+#endif
+
 namespace {
 
+#if CERTFLOW_COMPILE_AVX512
 constexpr int kRdSae = _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC;
 constexpr int kRuSae = _MM_FROUND_TO_POS_INF | _MM_FROUND_NO_EXC;
 constexpr int kRnSae = _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC;
+#endif
 
 struct ScopedNoFtzGuard {
     unsigned int orig_csr;
@@ -92,7 +106,8 @@ static inline int32_t cached_has_avx512f() noexcept {
     return kHasAvx512f;
 }
 
-__declspec(noinline) __m512 load_scalar_lane0_no_bcst(float val) noexcept {
+#if CERTFLOW_COMPILE_AVX512
+CERTFLOW_NOINLINE __m512 load_scalar_lane0_no_bcst(float val) noexcept {
     alignas(64) float buf[16] = {
         val, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
@@ -103,7 +118,7 @@ __declspec(noinline) __m512 load_scalar_lane0_no_bcst(float val) noexcept {
     return _mm512_load_ps(buf);
 }
 
-__declspec(noinline) __m512 load_splat16_no_bcst(float val) noexcept {
+CERTFLOW_NOINLINE __m512 load_splat16_no_bcst(float val) noexcept {
     alignas(64) float buf[16];
     for (int i = 0; i < 16; ++i) {
         buf[i] = val;
@@ -142,6 +157,40 @@ static inline float hsum_ru_zmm(__m512 v) noexcept {
     v = _mm512_add_round_ps(v, t, kRuSae);
     return _mm512_cvtss_f32(v);
 }
+#else
+CERTFLOW_NOINLINE float scalar_add_mode(float a, float b, int mode) noexcept {
+    const int saved = std::fegetround();
+    std::fesetround(mode);
+    volatile float va = a;
+    volatile float vb = b;
+    volatile float r = va + vb;
+    const float out = r;
+    std::fesetround(saved);
+    return out;
+}
+
+CERTFLOW_NOINLINE float scalar_mul_mode(float a, float b, int mode) noexcept {
+    const int saved = std::fegetround();
+    std::fesetround(mode);
+    volatile float va = a;
+    volatile float vb = b;
+    volatile float r = va * vb;
+    const float out = r;
+    std::fesetround(saved);
+    return out;
+}
+
+CERTFLOW_NOINLINE float scalar_div_mode(float a, float b, int mode) noexcept {
+    const int saved = std::fegetround();
+    std::fesetround(mode);
+    volatile float va = a;
+    volatile float vb = b;
+    volatile float r = va / vb;
+    const float out = r;
+    std::fesetround(saved);
+    return out;
+}
+#endif
 
 static inline int32_t validate_box(int32_t dim, const float* lo, const float* hi) noexcept {
     if (dim < 0 || (dim > 0 && (!lo || !hi))) {
@@ -203,6 +252,9 @@ CERTFLOW_API int32_t certflow_affine_evex_f32(
     float* y_lo,
     float* y_hi
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    return certflow_affine_fesetround_f32(out_dim, in_dim, W, b, x_lo, x_hi, y_lo, y_hi);
+#else
     if (!cached_has_avx512f()) {
         return CERTFLOW_ERR_NO_AVX512F;
     }
@@ -350,6 +402,7 @@ CERTFLOW_API int32_t certflow_affine_evex_f32(
         }
     }
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_quant_affine_evex_f32(
@@ -364,6 +417,10 @@ CERTFLOW_API int32_t certflow_quant_affine_evex_f32(
     float* y_lo,
     float* y_hi
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    return certflow_quant_affine_fesetround_f32(
+        out_dim, in_dim, W_hat, delta_q, b, b_dq, x_lo, x_hi, y_lo, y_hi);
+#else
     if (!cached_has_avx512f()) {
         return CERTFLOW_ERR_NO_AVX512F;
     }
@@ -461,6 +518,7 @@ CERTFLOW_API int32_t certflow_quant_affine_evex_f32(
         y_hi[r] = s_hi;
     }
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_deeppoly_concretize_evex_f32(
@@ -475,6 +533,62 @@ CERTFLOW_API int32_t certflow_deeppoly_concretize_evex_f32(
     float* y_lo,
     float* y_hi
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (out_dim <= 0 || in_dim <= 0 || !A_lo || !b_lo || !A_hi || !b_hi ||
+        !x_lo || !x_hi || !y_lo || !y_hi) {
+        return CERTFLOW_ERR_INVALID_ARGS;
+    }
+    int32_t rc = validate_box(in_dim, x_lo, x_hi);
+    if (rc != CERTFLOW_OK) return rc;
+    rc = validate_finite_arr(out_dim, b_lo);
+    if (rc != CERTFLOW_OK) return rc;
+    rc = validate_finite_arr(out_dim, b_hi);
+    if (rc != CERTFLOW_OK) return rc;
+    rc = validate_finite_arr(out_dim * in_dim, A_lo);
+    if (rc != CERTFLOW_OK) return rc;
+    rc = validate_finite_arr(out_dim * in_dim, A_hi);
+    if (rc != CERTFLOW_OK) return rc;
+
+    ScopedNoFtzGuard ftz_guard;
+    const int saved_round = std::fegetround();
+    for (int32_t r = 0; r < out_dim; ++r) {
+        const size_t row_off = static_cast<size_t>(r) * static_cast<size_t>(in_dim);
+        const float* al_row = A_lo + row_off;
+        const float* ah_row = A_hi + row_off;
+        std::fesetround(FE_DOWNWARD);
+        volatile float acc_lo = 0.0f;
+        for (int32_t c = 0; c < in_dim; ++c) {
+            volatile float w = al_row[c];
+            volatile float xv = (w >= 0.0f) ? x_lo[c] : x_hi[c];
+            volatile float prod = w * xv;
+            acc_lo = acc_lo + prod;
+        }
+        volatile float blo_v = b_lo[r];
+        acc_lo = acc_lo + blo_v;
+
+        std::fesetround(FE_UPWARD);
+        volatile float acc_hi = 0.0f;
+        for (int32_t c = 0; c < in_dim; ++c) {
+            volatile float w = ah_row[c];
+            volatile float xv = (w >= 0.0f) ? x_hi[c] : x_lo[c];
+            volatile float prod = w * xv;
+            acc_hi = acc_hi + prod;
+        }
+        volatile float bhi_v = b_hi[r];
+        acc_hi = acc_hi + bhi_v;
+
+        const float slo = acc_lo;
+        const float shi = acc_hi;
+        if (!std::isfinite(slo) || !std::isfinite(shi) || slo > shi) {
+            std::fesetround(saved_round);
+            return CERTFLOW_ERR_NON_FINITE_OUT;
+        }
+        y_lo[r] = slo;
+        y_hi[r] = shi;
+    }
+    std::fesetround(saved_round);
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) {
         return CERTFLOW_ERR_NO_AVX512F;
     }
@@ -547,6 +661,7 @@ CERTFLOW_API int32_t certflow_deeppoly_concretize_evex_f32(
         y_hi[r] = s_hi;
     }
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_relu_ibp_evex_f32(
@@ -556,6 +671,18 @@ CERTFLOW_API int32_t certflow_relu_ibp_evex_f32(
     float* y_lo,
     float* y_hi
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (dim <= 0 || !x_lo || !x_hi || !y_lo || !y_hi) {
+        return CERTFLOW_ERR_INVALID_ARGS;
+    }
+    int32_t rc = validate_box(dim, x_lo, x_hi);
+    if (rc != CERTFLOW_OK) return rc;
+    for (int32_t i = 0; i < dim; ++i) {
+        y_lo[i] = (x_lo[i] > 0.0f) ? x_lo[i] : 0.0f;
+        y_hi[i] = (x_hi[i] > 0.0f) ? x_hi[i] : 0.0f;
+    }
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) {
         return CERTFLOW_ERR_NO_AVX512F;
     }
@@ -581,6 +708,7 @@ CERTFLOW_API int32_t certflow_relu_ibp_evex_f32(
         _mm512_mask_storeu_ps(y_hi + vec_end, tail_mask, _mm512_max_ps(xh, vzero));
     }
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_leaky_relu_ibp_evex_f32(
@@ -591,6 +719,22 @@ CERTFLOW_API int32_t certflow_leaky_relu_ibp_evex_f32(
     float* y_lo,
     float* y_hi
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (dim <= 0 || !x_lo || !x_hi || !y_lo || !y_hi) {
+        return CERTFLOW_ERR_INVALID_ARGS;
+    }
+    if (!std::isfinite(beta) || beta < 0.0f || beta > 1.0f) {
+        return CERTFLOW_ERR_INVALID_ARGS;
+    }
+    int32_t rc = validate_box(dim, x_lo, x_hi);
+    if (rc != CERTFLOW_OK) return rc;
+    ScopedNoFtzGuard ftz_guard;
+    for (int32_t i = 0; i < dim; ++i) {
+        y_lo[i] = (x_lo[i] < 0.0f) ? scalar_mul_mode(beta, x_lo[i], FE_DOWNWARD) : x_lo[i];
+        y_hi[i] = (x_hi[i] < 0.0f) ? scalar_mul_mode(beta, x_hi[i], FE_UPWARD) : x_hi[i];
+    }
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) {
         return CERTFLOW_ERR_NO_AVX512F;
     }
@@ -631,6 +775,7 @@ CERTFLOW_API int32_t certflow_leaky_relu_ibp_evex_f32(
         _mm512_mask_storeu_ps(y_hi + vec_end, tail_mask, _mm512_mask_mov_ps(xh, mh_neg, b_xh));
     }
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_evex_add_probe_f32(
@@ -640,6 +785,15 @@ CERTFLOW_API int32_t certflow_evex_add_probe_f32(
     float* out_ru,
     float* out_rne
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (!out_rd || !out_ru || !out_rne) return CERTFLOW_ERR_INVALID_ARGS;
+    if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
+    ScopedNoFtzGuard ftz_guard;
+    *out_rd = scalar_add_mode(a, b, FE_DOWNWARD);
+    *out_ru = scalar_add_mode(a, b, FE_UPWARD);
+    *out_rne = scalar_add_mode(a, b, FE_TONEAREST);
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) return CERTFLOW_ERR_NO_AVX512F;
     if (!out_rd || !out_ru || !out_rne) return CERTFLOW_ERR_INVALID_ARGS;
     if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
@@ -651,6 +805,7 @@ CERTFLOW_API int32_t certflow_evex_add_probe_f32(
     *out_ru = _mm512_cvtss_f32(_mm512_add_round_ps(va, vb, kRuSae));
     *out_rne = _mm512_cvtss_f32(_mm512_add_round_ps(va, vb, kRnSae));
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_evex_mul_probe_f32(
@@ -660,6 +815,15 @@ CERTFLOW_API int32_t certflow_evex_mul_probe_f32(
     float* out_ru,
     float* out_rne
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (!out_rd || !out_ru || !out_rne) return CERTFLOW_ERR_INVALID_ARGS;
+    if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
+    ScopedNoFtzGuard ftz_guard;
+    *out_rd = scalar_mul_mode(a, b, FE_DOWNWARD);
+    *out_ru = scalar_mul_mode(a, b, FE_UPWARD);
+    *out_rne = scalar_mul_mode(a, b, FE_TONEAREST);
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) return CERTFLOW_ERR_NO_AVX512F;
     if (!out_rd || !out_ru || !out_rne) return CERTFLOW_ERR_INVALID_ARGS;
     if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
@@ -671,6 +835,7 @@ CERTFLOW_API int32_t certflow_evex_mul_probe_f32(
     *out_ru = _mm512_cvtss_f32(_mm512_mul_round_ps(va, vb, kRuSae));
     *out_rne = _mm512_cvtss_f32(_mm512_mul_round_ps(va, vb, kRnSae));
     return CERTFLOW_OK;
+#endif
 }
 
 CERTFLOW_API int32_t certflow_evex_div_probe_f32(
@@ -679,6 +844,17 @@ CERTFLOW_API int32_t certflow_evex_div_probe_f32(
     float* out_rd,
     float* out_ru
 ) {
+#if !CERTFLOW_COMPILE_AVX512
+    if (!out_rd || !out_ru || b == 0.0f) return CERTFLOW_ERR_INVALID_ARGS;
+    if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
+    ScopedNoFtzGuard ftz_guard;
+    *out_rd = scalar_div_mode(a, b, FE_DOWNWARD);
+    *out_ru = scalar_div_mode(a, b, FE_UPWARD);
+    if (!std::isfinite(*out_rd) || !std::isfinite(*out_ru)) {
+        return CERTFLOW_ERR_NON_FINITE_OUT;
+    }
+    return CERTFLOW_OK;
+#else
     if (!cached_has_avx512f()) return CERTFLOW_ERR_NO_AVX512F;
     if (!out_rd || !out_ru || b == 0.0f) return CERTFLOW_ERR_INVALID_ARGS;
     if (!std::isfinite(a) || !std::isfinite(b)) return CERTFLOW_ERR_NON_FINITE_IN;
@@ -692,6 +868,7 @@ CERTFLOW_API int32_t certflow_evex_div_probe_f32(
         return CERTFLOW_ERR_NON_FINITE_OUT;
     }
     return CERTFLOW_OK;
+#endif
 }
 
 /* ============================================================================
