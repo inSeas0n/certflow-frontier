@@ -4,6 +4,14 @@ title: "CertFlow: Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compi
 type: software
 version: "1.0.0"
 date-released: "2026-12-16"
+doi: "10.5281/zenodo.25314303"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25314303"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25314302"
+    description: "Zenodo concept DOI representing all versions (latest release)"
 authors:
   - family-names: "Endres"
     given-names: "Jordan D."

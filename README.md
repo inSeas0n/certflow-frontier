@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`reltaylor-fp`](https://github.com/inSeas0n/reltaylor-fp) · [`relu-cone-packing`](https://github.com/inSeas0n/relu-cone-packing) · [`safebarrier-av`](https://github.com/inSeas0n/safebarrier-av) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314303.svg)](https://doi.org/10.5281/zenodo.25314303)
+
 # CertFlow v1.0.0
 
 **Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler** combining a 5-module Pure-`Init` Lean `4.37.0` proof tower, Z3 `QF_NRA` + IEEE-754 `FP(8, 24)` verification, zero-flush C++20 AVX-512F EVEX static directed-rounding (`{rd-sae}` / `{ru-sae}`) kernels, static zero-header `sm_89` PTX (`KernelGuard` `WF1`–`WF5`) schedule certification, and 3-way Lean ↔ AVX-512F ↔ Python `Fraction` soundness enclosure parity.
