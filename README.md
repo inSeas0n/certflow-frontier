@@ -10,6 +10,8 @@
 > **[@inSeas0n Research Constellation](https://github.com/inSeas0n)** · [Pillar II · Silicon & ML](https://jordanendres.com/systems) · `Neural & Tensor Compilers` · Related: [`reltaylor-fp`](https://github.com/inSeas0n/reltaylor-fp) · [`relu-cone-packing`](https://github.com/inSeas0n/relu-cone-packing) · [`safebarrier-av`](https://github.com/inSeas0n/safebarrier-av) · [`einsumcert-frontier`](https://github.com/inSeas0n/einsumcert-frontier) · [Agent Index](llms.txt) · [Full Catalog](https://github.com/inSeas0n/inSeas0n/blob/main/docs/CATALOG.md)
 <!-- fleet:constellation:end -->
 
+> **Preprint (7 pp, CC-BY-4.0):** [Monograph & BibTeX](https://jordanendres.com/papers/certflow-frontier) · [Preprint PDF](https://jordanendres.com/papers/certflow-frontier.pdf) · TeX in [`paper/`](paper/main.tex)
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25314303.svg)](https://doi.org/10.5281/zenodo.25314303)
 
 # CertFlow v1.0.0

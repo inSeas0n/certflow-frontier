@@ -1,32 +1,29 @@
 # certflow-frontier (v1.0.0) — Machine Discovery Card (llms.txt)
 # Author: Jordan D. Endres (ORCID: https://orcid.org/0009-0007-1081-324X) | Hub: https://github.com/inSeas0n
-# Repo: https://github.com/inSeas0n/certflow-frontier | Showcase: https://jordanendres.com/constellation
+# Repo: https://github.com/inSeas0n/certflow-frontier | Showcase: https://jordanendres.com/systems#certflow
 # Version DOI: https://doi.org/10.5281/zenodo.25314303 | Concept DOI: https://doi.org/10.5281/zenodo.25314302
-# Pillar: Pillar II (Bare-Metal SIMD/CUDA, LLM Runtime & Neural Packing) | Sub-Track: Neural & Tensor Compilers (`neural-tensor-compilers`)
-# Licenses: MIT (code), CC0-1.0 (proofs & golden vectors)
-# Epistemic Tiers: LEAN_KERNEL, Z3_SMT, EXACT_INTEGER, EMPIRICAL_BENCH
+# Pillar: Pillar II (Bare-Metal SIMD/CUDA, LLM Runtime & Neural Packing) | Licenses: MIT, CC0-1.0, CC-BY-4.0
+# Epistemic Tiers: LEAN_KERNEL, EXACT_RATIONAL, Z3_SMT, EMPIRICAL_BENCH
 # Affiliation Disclaimer: Independent research by Jordan D. Endres; not affiliated with or endorsed by Google LLC, Google DeepMind, or Springer Nature / Nature Portfolio.
 
 ## Summary
-- Title: CertFlow: Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler
-- GPU Policy: Strictly 0 B GPU (CPU-only verification; C++20/AVX-512F + Pure-Init Lean 4.37.0).
+- Pitch: Proof-carrying outward-rounded & quantized DNN certifier compiler (EVEX AVX-512F)
+- Verified Headline: 133 Lean 4.37 · 143/143 sound · 411.63× quant
+- External Status: 133 Pure-Init Lean 4.37.0 thms (+10 neg) · 12/12 Z3 FP(8,24) · 143/143 sound enclosures · 411.63× quant AVX-512F
 
 ## Commands
 - Primary Verify: `CUDA_VISIBLE_DEVICES=-1 uv run --no-sync pytest -v`
 - Lean Kernel Check (leanprover/lean4:v4.37.0): `lake -d lean build && lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean`
-- Z3 Symbolic Suite: `uv run --no-sync python proofs/symbolic/verify_certflow_z3.py`
 
 ## Key Paths
-- `lean/`
 - `lean/VerifyAxioms.lean`
-- `proofs/symbolic/verify_certflow_z3.py`
-- `csrc/`
-- `src/`
-- `tests/`
+- `src/certflow/`
+- `csrc/certflow_kernels.cpp`
+- `proofs/symbolic/`
 - `SHA256SUMS.txt`
+- Preprint PDF (7 pp): https://jordanendres.com/papers/certflow-frontier.pdf
 
 ## Constellation Links
 - Fleet Router: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/llms.txt
-- Full Fleet Index: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/llms-full.txt
 - Fleet Graph JSON: https://raw.githubusercontent.com/inSeas0n/inSeas0n/main/catalog.json
-- Related Repos: https://github.com/inSeas0n/reltaylor-fp, https://github.com/inSeas0n/relu-cone-packing, https://github.com/inSeas0n/safebarrier-av, https://github.com/inSeas0n/einsumcert-frontier
+- Related Repos: https://github.com/inSeas0n/reltaylor-fp, https://github.com/inSeas0n/codeccert-frontier, https://github.com/inSeas0n/einsumcert-frontier, https://github.com/inSeas0n/relu-cone-packing

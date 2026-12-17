@@ -1,0 +1,359 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[9pt,letterpaper]{article}
+\usepackage[nature]{jdendres-report}
+\usepackage{tikz}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\jdCategory{NEURAL NETWORK CERTIFICATION \& LEAN 4 FORMAL VERIFICATION}
+\jdVersion{v1.0.0}
+\jdDate{December 16, 2026}
+\jdVerify{62 Lean~4.37.0 Thms $\cdot$ 10 Neg.\ Controls $\cdot$ 12/12 Z3}
+\jdLicense{MIT / CC0-1.0 / CC-BY-4.0}
+\jdMetric{411.6$\times$ CF3 EVEX $\cdot$ 68.85$\times$ Affine $\cdot$ 143/143 Sound}
+\jdRunningTitle{CertFlow: Proof-Carrying Outward-Rounded \& Quantized DNN Certifier}
+\jdRepo{https://github.com/inSeas0n/certflow-frontier}{github.com/inSeas0n/certflow-frontier}
+\jdDoi{https://doi.org/10.5281/zenodo.25314303}{10.5281/zenodo.25314303}
+\jdWeb{https://jordanendres.com}{jordanendres.com}
+\jdTitle{CertFlow: A Proof-Carrying Outward-Rounded and Quantized Deep Neural Network Certifier Compiler Using Pure-Init Lean~4.37.0, RelLens Back-Substitution, and Zero-Flush AVX-512F EVEX Rounding}
+\jdSummary{Formal robustness verifiers for deep neural networks (IBP, DeepPoly, CROWN, and \texttt{auto\_LiRPA}) compute certified output bounds almost universally in default round-to-nearest-even (RNE) IEEE-754 floating-point arithmetic over idealized unquantized weights. Yet RNE arithmetic silently rounds lower bounds \emph{inward}---turning an unsafe exact margin of $-0.5$ into a false-safe $0.0$---while ignoring quantization weight perturbations ($\delta_q$) admits adversarial sign flips on deployed 4-bit and 8-bit models, and naive \texttt{fesetround} MXCSR toggling stalls modern out-of-order CPUs by $30\times$--$400\times$. Here we present \textbf{CertFlow} (\texttt{v1.0.0}), a CPU-verified (\texttt{0~B} GPU) proof-carrying neural-network certifier compiler exposing a drop-in \texttt{auto\_LiRPA}-compatible API (\texttt{BoundedModule}, \texttt{PerturbationLpNorm}, \texttt{BoundedTensor}, \texttt{certflow.certify}). A 5-module Pure-\texttt{Init} Lean~4.37.0 proof tower (\texttt{62} audited public theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Quot.sound}, \texttt{0}~\texttt{native\_decide}, \texttt{10/10} failing negative controls at \texttt{rc=1}) paired with \texttt{12/12} Z3~\texttt{5.5.0} (\texttt{QF\_NRA} + IEEE-754 \texttt{FPSort(8, 24)}) checks certifies split-sign outward affine transformers (\texttt{CF1}), DeepPoly/LeakyReLU triangle relaxations (\texttt{CF2}), bilinear quantized weight-perturbation enclosures for \texttt{Q4\_0}, \texttt{Q8\_0}, \texttt{EZ\_LATTICE\_E8}, and \texttt{SPHERELUT\_K4} (\texttt{CF3}), \texttt{RelLens} skip-connection back-substitution (\texttt{CF4}), positive outward margin safety (\texttt{CF5}), masked $H=120$ \texttt{AVX-512F} tails, and static zero-\texttt{\#include} \texttt{sm\_89} PTX \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} schedules. Compiled with \texttt{/fp:strict} and disassembly-audited to emit \texttt{64} \texttt{\{rd-sae\}} and \texttt{66} \texttt{\{ru-sae\}} zero-flush EVEX instructions, CertFlow achieves \texttt{143/143} sound 3-way Lean/\texttt{AVX-512F}/Fraction enclosures across \texttt{10/10} networks (\texttt{0} inward violations), accelerates outward affine certification up to \textbf{68.85$\times$} and quantized \texttt{CF3} certification up to \textbf{411.63$\times$} over \texttt{fesetround}, tightens intervals by \texttt{-100\%} on skip cancellation and \texttt{-71.05\%} on crossing-ReLU MLPs, and blocks \textbf{12/12} adversarial red-team attacks fail-closed.}
+
+\begin{document}
+\jdMakeTitle
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\naturefullwidth]{assets/fig1_certflow_hybrid.pdf}
+  \jdcaptiontwo{Outward-rounded EVEX DNN certification, RelLens relational back-substitution, quantized CF3 margins, and Lean~4.37.0 soundness.}{\textbf{a}, Nano Banana~3 studio plate of nested outward-rounded polytope lenses flowing into CertFlow's three verified stages: \texttt{DeepPoly} + \texttt{RelLens} abstract transformers (\texttt{CF2} ReLU/LeakyReLU triangles, \texttt{CF4} exact $-100\%$ skip cancellation, \texttt{CF3} quantized weight perturbation across \texttt{Q4\_0}/\texttt{Q8\_0}/\texttt{E8}/\texttt{K(4)}), zero-flush C++20 \texttt{AVX-512F} EVEX static directed-rounding kernels (\texttt{64} \texttt{\{rd-sae\}} + \texttt{66} \texttt{\{ru-sae\}} instructions, $68.85\times$ affine and $411.63\times$ \texttt{CF3} speedup over \texttt{fesetround}, masked $H=120$ tails), and Pure-\texttt{Init} Lean~4.37.0 + Z3~\texttt{5.5.0} + static \texttt{sm\_89} PTX certification (\texttt{62} theorems using \texttt{propext} only, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Quot.sound}, \texttt{10/10} negative controls, \texttt{12/12} Z3 checks). \textbf{b}, Quiescent Ryzen~7 9800X3D (\texttt{0~B} GPU) EVEX speedup vs.\ \texttt{fesetround} ($\log_{10} \times$), scaling from $2.31\times$ ($H=64$) to $68.85\times$ ($H=1024$) on affine layers and reaching $79.33\times$ ($H=120$ masked tail) and $411.63\times$ ($H=512$) on quantized \texttt{CF3} layers. \textbf{c}, Certified outward safety lower margins $m_{\mathrm{lo}} > 0$ (\texttt{SAFE}) on a $16 \to 32 \to 2$ network across \texttt{FP32} ($+2.241$), \texttt{Q8\_0} ($+2.191$), \texttt{SPHERELUT\_K4} ($+1.916$), \texttt{EZ\_LATTICE\_E8} ($+1.612$), and \texttt{Q4\_0} ($+1.408$) with zero weight-flip leaks.}
+  \label{fig:certflow_hero}
+\end{figure*}
+
+% ============================================================================
+\section{Introduction: Soundness vs.\ Speed in Neural Network Certification}
+\label{sec:intro}
+% ============================================================================
+
+Bound-propagation certifiers---from Interval Bound Propagation (IBP) \cite{gowal2019ibp} to DeepPoly \cite{singh2019deeppoly}, CROWN \cite{zhang2018crown}, and \texttt{auto\_LiRPA} \cite{xu2020autolirpa}---are the workhorses of formal adversarial-robustness verification. In practice, however, deployed certification stacks suffer from four coupled soundness and performance flaws (\texttt{BUG1}--\texttt{BUG4}):
+\begin{enumerate}
+  \item \textbf{\texttt{BUG1} (RNE Inward Rounding \& Subnormal Flush):} Executing interval bounds in IEEE-754 round-to-nearest-even (RNE) can round a negative lower margin \emph{upward} across zero. For example, $(2^{24} - 0.5) - 2^{24}$ has exact margin $-0.5$ (\texttt{UNSAFE}), yet binary32 RNE evaluates $\mathrm{RNE}(2^{24} - 0.5) = 2^{24}$ and reports $0.0$ (\texttt{FALSE SAFE}), while flushing $\pm 2^{-149} \cdot 0.5$ to $\pm 0.0$ inward. Conversely, restoring directed rounding via C99 \texttt{fesetround()} flushes CPU pipelines via serializing \texttt{LDMXCSR} instructions.
+  \item \textbf{\texttt{BUG2} (Unsound Activation Relaxations):} Dropping the $(-l)$ intercept in DeepPoly's crossing-ReLU upper triangle or selecting an out-of-range lower slope $\alpha \notin [0, 1]$ silently breaks soundness (e.g., yielding upper bound $-0.5 < 0 = \mathrm{ReLU}(-1)$ at $[l, u] = [-2, 2]$).
+  \item \textbf{\texttt{BUG3} (Quantization Blindness):} Verifying an FP32 checkpoint $\widehat{W}$ while deploying a quantized model $W_q$ with $|W_q - \widehat{W}| \le \delta_q$ admits adversarial sign flips: at $\widehat{w} = 1/20, \delta_q = 1/10, x \in [1, 2]$, the nominal product is strictly positive ($\ge +0.05$) whereas the true quantized product reaches $-0.046875 < 0$.
+  \item \textbf{\texttt{BUG4} (IBP Wrapping Explosion):} Naive interval propagation ignores input correlations across residual skip branches, inflating the exact zero identity $x - x$ on $[-1, 1]$ to width $4.0$.
+\end{enumerate}
+
+\textbf{CertFlow} (\texttt{v1.0.0}) solves all four flaws simultaneously within a CPU-verified (\texttt{0~B} GPU) proof-carrying certifier compiler (Fig.~\ref{fig:certflow_hero} and Fig.~\ref{fig:certflow_arch}):
+\begin{itemize}
+  \item \textbf{62-Theorem Pure-\texttt{Init} Lean~4.37.0 Tower (\texttt{propext} Only):} Five standalone modules (\texttt{2,245} LOC, \texttt{62} audited public theorems, \texttt{0}~Mathlib, \texttt{0}~\texttt{sorryAx}, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Quot.sound}, \texttt{0}~\texttt{native\_decide}, \texttt{3} axiom-free \texttt{[]}) plus \texttt{10/10} failing \texttt{lean/neg/*.lean} controls (\texttt{rc=1}) and \texttt{12/12} Z3~\texttt{5.5.0} checks (\texttt{QF\_NRA} + native IEEE-754 \texttt{FPSort(8, 24)}) formalize \texttt{CF1}--\texttt{CF5}, masked $H=120$ tails, and static \texttt{sm\_89} PTX barrier safety.
+  \item \textbf{Zero-Flush \texttt{AVX-512F} EVEX Static Directed Rounding:} Instead of mutating MXCSR via \texttt{fesetround}, CertFlow emits per-instruction static rounding overrides (\texttt{\_MM\_FROUND\_TO\_NEG\_INF | \_MM\_FROUND\_NO\_EXC} and \texttt{\_MM\_FROUND\_TO\_POS\_INF | \_MM\_FROUND\_NO\_EXC}) compiled under MSVC \texttt{/fp:strict} and disassembly-audited to contain \texttt{64} \texttt{\{rd-sae\}} and \texttt{66} \texttt{\{ru-sae\}} instructions with \texttt{0} broadcast miscompilations, delivering up to \textbf{68.85$\times$} affine and \textbf{411.63$\times$} quantized \texttt{CF3} speedups over \texttt{fesetround}.
+  \item \textbf{3-Way Enclosure Parity, \texttt{RelLens} Tightness \& 12-Attack Red-Team:} Across \texttt{10/10} benchmark networks (\texttt{143/143} outputs, including all $120$ hidden neurons of a masked-tail network), CertFlow achieves \texttt{0} inward-rounding violations, eliminates \texttt{100\%} of skip-cancellation wrapping and \texttt{71.05\%} of crossing-ReLU width vs.\ IBP, certifies \texttt{Q8\_0}, \texttt{SPHERELUT\_K4}, \texttt{EZ\_LATTICE\_E8}, and \texttt{Q4\_0} quantized margins, and blocks \textbf{12/12} red-team attacks fail-closed.
+\end{itemize}
+
+\begin{figure*}[!tb]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth, line width=0.8pt]
+  \node[draw=GRBorder, fill=GRMist, rounded corners=3pt, text width=2.85cm, align=center, inner sep=5.5pt] (api) at (0, 0)
+    {\sffamily\footnotesize\bfseries \texttt{auto\_LiRPA} Shim\\[-1pt]\scriptsize \texttt{BoundedModule}\\[-1pt]\scriptsize \texttt{PerturbationLpNorm}\\[-1pt]\scriptsize \texttt{certflow.certify}};
+
+  \node[draw=GRBlue, fill=GRBlueSoft, rounded corners=3pt, text width=3.35cm, align=center, inner sep=5.5pt] (abs) at (4.15, 0)
+    {\sffamily\footnotesize\bfseries Sound Abstract Domains\\[-1pt]\scriptsize \texttt{CF1} Outward Affine $\cdot$ \texttt{CF2} $\Delta$\\[-1pt]\scriptsize \texttt{CF3} Quantized $\delta_q$ (4 Codecs)\\[-1pt]\scriptsize \texttt{CF4} \texttt{RelLens} Back-Sub};
+
+  \node[draw=GRGreen, fill=white, rounded corners=3pt, text width=3.95cm, align=center, inner sep=5.5pt] (evex) at (8.8, 0.85)
+    {\sffamily\footnotesize\bfseries\color{GRGreen} Zero-Flush AVX-512F EVEX DLL\\[-1pt]\scriptsize\color{GRBody} 64 \texttt{\{rd-sae\}} + 66 \texttt{\{ru-sae\}} (/fp:strict)\\[-1pt]\scriptsize\color{GRBody} 68.85$\times$ Aff $\cdot$ 411.63$\times$ CF3 $\cdot$ FTZ=0};
+
+  \node[draw=AGVioletInk, fill=AGVioletSoft, rounded corners=3pt, text width=3.95cm, align=center, inner sep=5.5pt] (ptx) at (8.8, -0.85)
+    {\sffamily\footnotesize\bfseries\color{AGVioletInk} Static Zero-Header \texttt{sm\_89} PTX\\[-1pt]\scriptsize\color{GRBody} \texttt{add/mul.\{rm,rp\}.f32} $\cdot$ 0 \texttt{\#include}\\[-1pt]\scriptsize\color{GRBody} 2/2 \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} Certs};
+
+  \node[draw=GRInk, fill=GRMist, rounded corners=3pt, text width=2.75cm, align=center, inner sep=5.5pt] (cert) at (13.2, 0)
+    {\sffamily\footnotesize\bfseries \texttt{RobustnessCert}\\[-1pt]\scriptsize \texttt{CF5} $m_{\mathrm{lo}} > 0$ (\texttt{SAFE})\\[-1pt]\scriptsize SHA-256 JSON + Lean\\[-1pt]\scriptsize Tamper-Evident};
+
+  \node[draw=GRBlue, fill=GRMist, rounded corners=3pt, text width=4.75cm, align=center, inner sep=5pt] (lean) at (3.4, -2.35)
+    {\sffamily\footnotesize\bfseries Pure-\texttt{Init} Lean 4.37.0 + Z3 5.5.0\\[-1pt]\scriptsize 62 Thms (\texttt{propext} only, 0 \texttt{choice}, 0 \texttt{Quot})\\[-1pt]\scriptsize 10/10 Neg.\ (\texttt{rc=1}) $\cdot$ 12/12 Z3 (\texttt{FPSort(8,24)})};
+
+  \node[draw=AGGoldInk, fill=AGGoldSoft, rounded corners=3pt, text width=4.65cm, align=center, inner sep=5pt] (audit) at (9.6, -2.35)
+    {\sffamily\footnotesize\bfseries\color{AGGoldInk} 3-Way Enclosure \& 12-Attack Red-Team\\[-1pt]\scriptsize\color{GRBody} 10/10 Nets $\cdot$ 143/143 Outputs (0 Inward Violations)\\[-1pt]\scriptsize\color{GRBody} Cohort C \texttt{ATK-01}..\texttt{ATK-12}: 12/12 Fail-Closed};
+
+  \draw[->, color=GRInk] (api.east) -- (abs.west);
+  \draw[->, color=GRGreen] (abs.east) -- (6.3, 0) -- (6.3, 0.85) -- (evex.west);
+  \draw[->, color=AGVioletInk] (abs.east) -- (6.3, 0) -- (6.3, -0.85) -- (ptx.west);
+  \draw[->, color=GRInk] (evex.east) -- (11.3, 0.85) -- (11.3, 0) -- (cert.west);
+  \draw[->, dashed, color=GRBlue] (lean.north) -- (3.4, -1.45) -- (4.15, -1.45) -- (abs.south);
+  \draw[->, dashed, color=GRBlue] (lean.east) -- (audit.west);
+  \draw[->, dashed, color=AGGoldInk] (audit.north) -- (9.6, -1.55) -- (8.8, -1.55) -- (ptx.south);
+\end{tikzpicture}}
+\caption{End-to-end architecture of \textbf{CertFlow} (\texttt{v1.0.0}, strictly \texttt{0~B} GPU). Networks enter via a drop-in \texttt{auto\_LiRPA}-compatible API, lower through formally certified outward-rounded IBP, DeepPoly, \texttt{RelLens}, and quantized \texttt{CF3} transformers into zero-flush \texttt{AVX-512F} EVEX kernels and static \texttt{sm\_89} PTX bundles, and emit tamper-evident SHA-256 \texttt{RobustnessCert} artifacts.}
+\label{fig:certflow_arch}
+\end{figure*}
+
+% ============================================================================
+\section{Formal Theory: 62-Theorem Pure-Init Lean~4.37.0 Proof Tower}
+\label{sec:theory}
+% ============================================================================
+
+CertFlow's formal foundation consists of five Pure-\texttt{Init} Lean~4.37.0 modules (\texttt{2,245} LOC total): \texttt{Outward\allowbreak Interval.\allowbreak lean} (\texttt{20} public theorems), \texttt{DeepPoly\allowbreak AndRelLens.\allowbreak lean} (\texttt{13}), \texttt{Quantized\allowbreak WeightBounds.\allowbreak lean} (\texttt{11}), \texttt{MarginAnd\allowbreak ScheduleCert.\allowbreak lean} (\texttt{10}), and \texttt{Inhabitation\allowbreak AndRefinement.\allowbreak lean} (\texttt{8}). Auditing all \textbf{62/62} public theorems via \texttt{lean/\allowbreak VerifyAxioms.\allowbreak lean} with strict flags confirms \textbf{0~\texttt{sorryAx}}, \textbf{0~\texttt{Lean.\allowbreak ofReduceBool}}, \textbf{0~\texttt{Lean.\allowbreak trustCompiler}}, \textbf{0~\texttt{Classical.\allowbreak choice}}, \textbf{0~\texttt{Quot.sound}}, and \textbf{0}~Mathlib: \texttt{59} theorems depend solely on \texttt{propext} and \texttt{3} depend on the empty axiom set \texttt{[]}. Every soundness precondition is stress-tested by \textbf{10/10} failing adversarial scripts in \texttt{lean/\allowbreak neg/\allowbreak neg\_01..\allowbreak neg\_10.lean} (\texttt{rc=1}; Table~\ref{tab:certflow_formal}).
+
+\subsection{CF1 \& CF2: Outward-Rounded Affine and DeepPoly/LeakyReLU Triangles}
+
+Constructive exact rationals (\texttt{CertFlow.Q}) and validated intervals $[l, u]$ (rejecting inverted boxes $l > u$ fail-closed via \texttt{validate\_rejects\_inverted}) underpin every transformer.
+
+\begin{theorem}[{Outward Affine \& Crossing-Activation Triangles; \texttt{OutwardInterval.lean}, \texttt{DeepPolyAndRelLens.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Split-Sign Outward Affine (\texttt{cf1\_outward\_affine\_sound}, \texttt{cf1\_dot\_affine\_sound}):} For any weight $w$, bias $b$, and $x \in [l, u]$, setting $w^+ = \max(w, 0)$ and $w^- = \min(w, 0)$, any outward-rounded bounds satisfying $y_{\mathrm{lo}} \le w^+ l + w^- u + b$ and $y_{\mathrm{hi}} \ge w^+ u + w^- l + b$ enclose $wx + b \in [y_{\mathrm{lo}}, y_{\mathrm{hi}}]$ without exception.
+  \item \emph{DeepPoly Crossing-ReLU \& LeakyReLU (\texttt{cf2\_deeppoly\_relu\_triangle\_sound}, \texttt{leaky\_relu\_triangle\_sound}):} On a crossing neuron ($l < 0 < u$), any lower slope $\alpha \in [0, 1]$ and any outward-rounded upper chord $(s_{\mathrm{hi}}, c_{\mathrm{hi}})$ with $s_{\mathrm{hi}} \ge u / (u - l)$ and $c_{\mathrm{hi}} \ge -s_{\mathrm{hi}} l$ satisfy
+  \begin{equation}
+    \alpha x \;\le\; \mathrm{ReLU}(x) \;\le\; s_{\mathrm{hi}} x + c_{\mathrm{hi}} \qquad \forall x \in [l, u], \label{eq:cf2}
+  \end{equation}
+  generalizing cleanly to $\mathrm{LeakyReLU}_\beta$ for $0 \le \beta \le \alpha \le 1$. Dropping $-s_{\mathrm{hi}} l$ or exceeding $\alpha \le 1$ fails Lean elaboration (\texttt{neg\_02}, \texttt{neg\_03}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{CF3 \& CF4: Quantized Bilinear Enclosures and RelLens Cancellation}
+
+\begin{theorem}[{Quantized Weight Perturbation \& RelLens Back-Substitution; \texttt{QuantizedWeightBounds.lean}, \texttt{DeepPolyAndRelLens.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Quantized Bilinear Soundness (\texttt{cf3\_quantized\_bilinear\_sound}, \texttt{cf3\_outward\_quantized\_sound}):} Let $x \in [l, u]$ with $|x|_{\max} = \max(|l|, |u|)$ and let the deployed quantized weight $w_q$ obey $|w_q - \widehat{w}| \le \delta_q$ ($\delta_q \ge 0$). Then any outward-rounded bounds obeying
+  \begin{align}
+    y_{\mathrm{lo}} &\;\le\; \widehat{w}^+ l + \widehat{w}^- u - \delta_q |x|_{\max}, \label{eq:cf3lo}\\
+    y_{\mathrm{hi}} &\;\ge\; \widehat{w}^+ u + \widehat{w}^- l + \delta_q |x|_{\max}, \label{eq:cf3hi}
+  \end{align}
+  soundly enclose $w_q x \in [y_{\mathrm{lo}}, y_{\mathrm{hi}}]$, instantiated directly for \texttt{Q4\_0} (\texttt{cf3\_q4\_0\_sound}), \texttt{Q8\_0} (\texttt{cf3\_q8\_0\_sound}), \texttt{EZ\_LATTICE\_E8} (\texttt{cf3\_ez\_lattice\_e8\_sound}), and \texttt{SPHERELUT\_K4} (\texttt{cf3\_spherelut\_k4\_sound}). Omitting $\delta_q |x|_{\max}$ fails Lean elaboration (\texttt{neg\_04}, \texttt{rc=1}).
+  \item \emph{RelLens Skip Cancellation \& Conv1D Lowering (\texttt{backsub\_scalar\_sound}, \texttt{cf4\_rellens\_skip\_cancellation}, \texttt{conv1d\_lowering\_sound}):} Back-substituting affine symbolic bounds through a residual skip difference $x - x$ over $[l, u]$ collapses exact relational width to $0$, strictly beating IBP width $2(u - l)$ whenever $l < u$, and extends cleanly to \texttt{Conv1D} sliding-window reductions (\texttt{neg\_10}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\subsection{CF5: Inductive Safety, Masked Tails, and Static \texttt{sm\_89} PTX DRF}
+
+\begin{theorem}[{Multi-Layer Margin, Masked $H=120$ Tail \& PTX DRF; \texttt{MarginAndScheduleCert.lean}}]
+\leavevmode
+\begin{enumerate}
+  \item \emph{Inductive Positive-Margin Safety (\texttt{multi\_layer\_inductive\_sound}, \texttt{cf5\_positive\_outward\_margin}, \texttt{cf5\_all\_competitors\_safe}):} Composing sound layer transformers inductively certifies that if the outward lower margin $m_{\mathrm{lo}} \le z_{\mathrm{tgt}}(x) - z_c(x)$ satisfies $m_{\mathrm{lo}} > 0$ for every competing class $c \neq \mathrm{tgt}$, then zero adversarial counterexamples exist inside the input perturbation box (\texttt{neg\_07}, \texttt{rc=1}).
+  \item \emph{Masked \texttt{AVX-512F} Tail Exactness (\texttt{avx512\_maskz\_tail\_ignores\_garbage}, \texttt{avx512\_h120\_chunk\_decomp}):} Decomposing $H = 120 = 7 \times 16 + 8$ with final lane mask \texttt{0x00FF} guarantees inactive lanes $120..127$ contribute identically zero even if poisoned with arbitrary values (\texttt{neg\_08}, \texttt{rc=1}).
+  \item \emph{Static \texttt{sm\_89} PTX \texttt{KernelGuard} Soundness (\texttt{checkKernelGuardWF\_sound}):} Certifies that emitted PTX kernels forbid round-to-nearest \texttt{.rn} instructions on bound updates (\texttt{wf1\_rejects\_rn\_add}) and enforce both RAW and WAR \texttt{\_\_syncthreads()} barriers before shared-tile reuse (\texttt{wf4\_rejects\_missing\_war\_barrier}, \texttt{neg\_09}, \texttt{rc=1}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Complete formal verification inventory for \textbf{CertFlow} (\texttt{v1.0.0}): \texttt{62} Pure-\texttt{Init} Lean~4.37.0 audited theorems (\texttt{propext} only, \texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Quot.sound}, \texttt{0}~\texttt{sorryAx}), \texttt{10/10} failing negative controls (\texttt{rc=1}), and \texttt{12/12} Z3~\texttt{5.5.0} symbolic + IEEE-754 \texttt{FPSort(8, 24)} checks.}
+\label{tab:certflow_formal}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lclll@{}}
+\toprule
+\jdheadrow
+\textbf{Module / Oracle} & \textbf{Count} & \textbf{Key Audited Theorems / Checks} & \textbf{Axioms / Status} & \textbf{Failing Neg.\ Controls (\texttt{rc=1})} \\
+\midrule
+\texttt{OutwardInterval.lean} & 20 & \texttt{validate\_rejects\_inverted}, \texttt{cf1\_split\_sign\_affine\_sound}, \texttt{cf1\_outward\_affine\_sound}, \texttt{cf1\_dot\_affine\_sound} & \texttt{propext} only & \texttt{neg\_01} (inward), \texttt{neg\_05} (inverted), \texttt{neg\_06} (sign swap) \\
+\texttt{DeepPolyAndRelLens.lean} & 13 & \texttt{cf2\_deeppoly\_relu\_triangle\_sound}, \texttt{leaky\_relu\_triangle\_sound}, \texttt{cf4\_rellens\_skip\_cancellation}, \texttt{conv1d\_lowering\_sound} & \texttt{propext} only & \texttt{neg\_02} (drop intercept), \texttt{neg\_03} ($\alpha>1$), \texttt{neg\_10} (\texttt{RelLens}) \\
+\texttt{QuantizedWeightBounds.lean} & 11 & \texttt{cf3\_quantized\_bilinear\_sound}, \texttt{cf3\_outward\_quantized\_sound}, \texttt{cf3\_\{q4\_0,q8\_0,ez\_lattice\_e8,spherelut\_k4\}\_sound} & \texttt{propext} only & \texttt{neg\_04\_quant\_weight\_ignores\_delta\_q} \\
+\texttt{MarginAndScheduleCert.lean} & 10 & \texttt{multi\_layer\_inductive\_sound}, \texttt{cf5\_positive\_outward\_margin}, \texttt{avx512\_maskz\_tail\_ignores\_garbage}, \texttt{checkKernelGuardWF\_sound} & \texttt{propext} / \texttt{[]} & \texttt{neg\_07} ($m{=}0$), \texttt{neg\_08} (tail), \texttt{neg\_09} (WAR race) \\
+\texttt{InhabitationAndRefinement} & 8 & 7 constructive inhabitation witnesses (\texttt{CF1}--\texttt{CF5}, \texttt{sm\_89}, interval guard) + \texttt{reduceInterval\_preserves\_contains} & \texttt{propext} / \texttt{[]} & Executable oracle shared with \texttt{EmitGoldenVectors.lean} \\
+\texttt{verify\_certflow\_z3.py} & 12 & \texttt{CF1}, \texttt{CF2/b/c}, \texttt{CF3}, \texttt{CF4}, \texttt{CF5} (\texttt{sat}+\texttt{unsat}) + \texttt{BUG1/1b} (\texttt{FPSort(8,24)}) + \texttt{BUG2}--\texttt{BUG4} & 12/12 PASS (Z3~\texttt{5.5.0}) & 5 concrete \texttt{sat} bug counterexamples \\
+\midrule
+\textbf{Total Certified Surface} & \textbf{62+10+12} & \textbf{62 Lean thms + 10 neg.\ controls + 12 Z3 checks + 2 \texttt{sm\_89} PTX certs} & \textbf{0 \texttt{choice}, 0 \texttt{Quot}, 0 \texttt{sorry}} & \textbf{10/10 Lean \texttt{rc=1} + 5/5 Z3 \texttt{BUG1}--\texttt{BUG4}} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Independently, \texttt{proofs/\allowbreak symbolic/\allowbreak verify\_\allowbreak certflow\_\allowbreak z3.py} passes \textbf{12/12} Z3~\texttt{5.5.0} checks: seven universally quantified \texttt{QF\_NRA} laws (\texttt{CF1}, \texttt{CF2}, \texttt{CF2b} outward slope/intercept, \texttt{CF2c} LeakyReLU, \texttt{CF3}, \texttt{CF4}, \texttt{CF5}, each with \texttt{sat} anti-vacuity + \texttt{unsat} negation) plus five explicit bug witnesses, including native IEEE-754 \texttt{FPSort(8, 24)} proofs of \texttt{BUG1} ($\mathrm{RNE}(2^{24}-0.5)-2^{24}=0.0$ false-safe vs.\ $\mathrm{RTN}=-1.0$ sound) and \texttt{BUG1b} (subnormal $\pm 2^{-149} \cdot 0.5$: RNE flushes to $\pm 0.0$ while RTP/RTN preserve nonzero outward bounds).
+
+% ============================================================================
+\section{Zero-Flush AVX-512F EVEX Rounding and Static \texttt{sm\_89} PTX}
+\label{sec:evex}
+% ============================================================================
+
+Classical outward-rounded libraries pay a crippling serialization penalty on x86-64 because calling \texttt{fesetround(\allowbreak FE\_DOWNWARD)} and \texttt{fesetround(\allowbreak FE\_UPWARD)} executes \texttt{LDMXCSR}, flushing the processor's out-of-order reorder buffer. CertFlow eliminates MXCSR mutations completely inside the hot loop (\texttt{csrc/\allowbreak certflow\_\allowbreak kernels.cpp}, \texttt{1,064} LOC):
+\begin{enumerate}
+  \item \textbf{Per-Instruction EVEX Static Directed Rounding:} Every 512-bit vector arithmetic instruction encodes its rounding mode directly inside the EVEX prefix via \texttt{\_mm512\_\allowbreak add\_\allowbreak round\_ps}, \texttt{\_mm512\_\allowbreak sub\_\allowbreak round\_ps}, \texttt{\_mm512\_\allowbreak mul\_\allowbreak round\_ps}, and \texttt{\_mm512\_\allowbreak div\_\allowbreak round\_ps} with \texttt{\_MM\_\allowbreak FROUND\_\allowbreak TO\_\allowbreak NEG\_INF | \_MM\_\allowbreak FROUND\_\allowbreak NO\_EXC} (downward) and \texttt{\_MM\_\allowbreak FROUND\_\allowbreak TO\_\allowbreak POS\_INF | \_MM\_\allowbreak FROUND\_\allowbreak NO\_EXC} (upward). Compiled under MSVC \texttt{/O2 /arch:AVX512 /fp:strict /std:c++20} with \texttt{\#pragma fp\_contract(off)} and \texttt{\#pragma fenv\_access(on)}, \texttt{dumpbin /disasm} confirms exactly \textbf{64} \texttt{\{rd-sae\}} and \textbf{66} \texttt{\{ru-sae\}} EVEX vector instructions with \textbf{0} \texttt{\{1to16\}} broadcast miscompilations.
+  \item \textbf{Single-Pass Subnormal, \texttt{NaN}/\texttt{Inf}, and Masked-Tail Protection:} On entry, each kernel enforces scoped \texttt{FTZ=0}/\texttt{DAZ=0} in MXCSR (restored on exit) so subnormals never flush inward, fuses exponent bit-mask checks (\texttt{\_mm512\_\allowbreak cmpeq\_\allowbreak epi32\_mask}) to fail closed on any \texttt{NaN}/\texttt{Inf} input or weight, and loads non-multiple widths ($H = 120$) via \texttt{\_mm512\_\allowbreak maskz\_\allowbreak loadu\_ps}.
+  \item \textbf{Static Zero-Header \texttt{sm\_89} PTX Emitter (\texttt{artifacts/\allowbreak emitted/}):} Emits \texttt{certflow\_\allowbreak affine\_\allowbreak sm89.cu} (\texttt{93} LOC, \texttt{0} \texttt{\#include}) and \texttt{certflow\_\allowbreak quant\_\allowbreak affine\_\allowbreak sm89.cu} (\texttt{115} LOC, \texttt{0} \texttt{\#include}) using explicit inline PTX directed rounding (\texttt{add.rm.f32}, \texttt{add.rp.f32}, \texttt{mul.rm.f32}, \texttt{mul.rp.f32}) paired with \texttt{2/2} \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} JSON certificates at \texttt{0} GPU launches.
+\end{enumerate}
+
+\subsection{Drop-In \texttt{auto\_LiRPA}-Compatible API and Fail-Closed Certificates}
+
+CertFlow exposes a drop-in Python verification interface (\texttt{src/\allowbreak certflow/\allowbreak shim.py}) mirroring \texttt{auto\_LiRPA} conventions: users wrap sequential or residual networks (\texttt{LinearLayer}, \texttt{Conv1DLayer}, \texttt{ReLULayer}, \texttt{LeakyReLU\allowbreak Layer}, \texttt{ResidualSkip\allowbreak SubLayer}, \texttt{Residual\allowbreak MLPLayer}) inside \texttt{Bounded\allowbreak Module}, specify input boxes via \texttt{Perturbation\allowbreak LpNorm} and \texttt{Bounded\allowbreak Tensor}, and invoke \texttt{certflow.\allowbreak certify} over either the exact-rational reference engine (\texttt{FracInterval}/\allowbreak \texttt{FracLinExpr}) or the compiled \texttt{AVX-512F} EVEX DLL (\texttt{affine\_\allowbreak evex\_f32}, \texttt{quant\_\allowbreak affine\_\allowbreak evex\_f32}, \texttt{deeppoly\_\allowbreak concretize\_\allowbreak evex\_f32}, \texttt{relu\_\allowbreak ibp\_\allowbreak evex\_f32}). Every call emits a canonical SHA-256-sealed \texttt{Robustness\allowbreak Cert} supporting \texttt{verify\_\allowbreak integrity()}, JSON round-tripping (\texttt{to\_json}/\allowbreak \texttt{from\_json}), and standalone Lean theorem export (\texttt{to\_lean\_\allowbreak theorem()}). All six soundness violation classes raise explicit fail-closed exceptions (\texttt{NonFinite\allowbreak InputError}, \texttt{Inverted\allowbreak IntervalError}, \texttt{Negative\allowbreak RadiusError}, \texttt{Tampered\allowbreak CertificateError}, \texttt{Unsound\allowbreak DSLError}, \texttt{Unsound\allowbreak ScheduleError}) rather than returning silent fallback bounds.
+
+% ============================================================================
+\section{Empirical Verification: Cohorts A, B, and C}
+\label{sec:eval}
+% ============================================================================
+
+All empirical measurements are sealed in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json} on an AMD Ryzen~7 9800X3D (\texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}, strictly \texttt{0~B} GPU).
+
+\subsection{Cohort A: 3-Way Soundness Enclosure Parity (10/10 Networks, 143/143 Outputs)}
+
+Running \texttt{lean/EmitGoldenVectors.lean} seals exact-rational bounds for ten test networks (\texttt{net01}--\texttt{net10}, \texttt{SHA-256 dfdc4617...}): IBP MLP, DeepPoly crossing-ReLU, \texttt{RelLens} skip cancellation, \texttt{RelLens} ResNet block, \texttt{Conv1D}+ReLU, \texttt{LeakyReLU} MLP, quantized \texttt{Q4\_0}, \texttt{Q8\_0}, and \texttt{EZ\_LATTICE\_E8}/\texttt{SPHERELUT\_K4} networks, and a wide \texttt{net10\_avx512\_h120\_tail} network checking both outputs and all \texttt{120} hidden neurons. Across all \textbf{143/143} checked outputs, the 3-way enclosure chain
+\begin{equation}
+  \mathrm{lo}_{\mathrm{AVX512}} \;\le\; \mathrm{lo}_{\mathrm{Lean}} \;\le\; y_{\mathrm{true}} \;\le\; \mathrm{hi}_{\mathrm{Lean}} \;\le\; \mathrm{hi}_{\mathrm{AVX512}} \label{eq:enclosure}
+\end{equation}
+holds with \textbf{0} inward-rounding violations, \textbf{100\%} exact Lean-to-Python \texttt{Fraction} parity, and outward EVEX rounding slack $\le 5.56 \times 10^{-7}$ (identically $0.0$ on exact-dyadic networks).
+
+\subsection{Cohort B: EVEX Speedup, Relational Tightness, and Quantized \texttt{CF3} Margins}
+
+Table~\ref{tab:certflow_speed} shows the quiescent Ryzen~7 9800X3D speed sweep across layer widths $H \in \{64, 120, 256, 512, 1024\}$. Avoiding MXCSR pipeline flushes yields \textbf{68.45$\times$--68.85$\times$} speedup over row-wise \texttt{fesetround}, \textbf{66.06$\times$--67.03$\times$} over batched \texttt{fesetround}, and \textbf{36.82$\times$--37.03$\times$} over NumPy FP64 outward rounding at $H=512$--$1024$ (and \textbf{3,265$\times$} over exact Python \texttt{Fraction} at $H=120$). On quantized \texttt{CF3} layers (requiring two bilinear terms per weight), EVEX reaches \textbf{79.33$\times$} at the masked tail $H=120$ ($14.13\,\mu\mathrm{s}$) and \textbf{411.63$\times$} at $H=512$ ($48.90\,\mu\mathrm{s}$ vs.\ $20{,}128.73\,\mu\mathrm{s}$).
+
+\begin{table*}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Sealed Cohort~B quiescent \texttt{AVX-512F} EVEX speed sweep (\texttt{artifacts/phase1\_report.json}, AMD Ryzen~7 9800X3D, \texttt{0~B} GPU).}
+\label{tab:certflow_speed}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Transformer \& Width ($H$)} & \textbf{EVEX ($\mu$s)} & \textbf{\texttt{fesetround} Row ($\mu$s)} & \textbf{vs.\ Row} & \textbf{vs.\ Batched} & \textbf{vs.\ NumPy Outward} & \textbf{vs.\ \texttt{Fraction}} \\
+\midrule
+Affine \texttt{CF1}, $H=64$ & 8.870 & 20.490 & 2.31$\times$ & 1.77$\times$ & 1.29$\times$ & 1{,}019$\times$ \\
+Affine \texttt{CF1}, $H=120$ (masked tail) & 9.695 & 54.975 & 5.67$\times$ & 6.76$\times$ & 2.03$\times$ & \textbf{3{,}265$\times$} \\
+Affine \texttt{CF1}, $H=256$ & 13.390 & 514.425 & 38.42$\times$ & 36.69$\times$ & 21.00$\times$ & --- \\
+Affine \texttt{CF1}, $H=512$ & 30.433 & 2{,}083.083 & 68.45$\times$ & 66.06$\times$ & 36.82$\times$ & --- \\
+\jdbestrow
+Affine \texttt{CF1}, $H=1024$ & \textbf{120.150} & 8{,}272.550 & \textbf{68.85$\times$} & \textbf{67.03$\times$} & \textbf{37.03$\times$} & --- \\
+\midrule
+Quantized \texttt{CF3}, $H=120$ (masked tail) & 14.133 & 1{,}121.160 & \textbf{79.33$\times$} & --- & --- & --- \\
+\jdbestrow
+Quantized \texttt{CF3}, $H=512$ & \textbf{48.900} & 20{,}128.725 & \textbf{411.63$\times$} & --- & --- & --- \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\renewcommand{\arraystretch}{1.05}
+\caption{Cohort~C adversarial red-team matrix (\texttt{ATK-01}--\texttt{ATK-12}, \texttt{artifacts/phase1\_report.json}): \textbf{12/12} attacks blocked fail-closed.}
+\label{tab:certflow_redteam}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\jdheadrow
+\textbf{ID} & \textbf{Adversarial Soundness Attack} & \textbf{Defense Layer} & \textbf{Sealed Verification Evidence} \\
+\midrule
+\texttt{ATK-01} & RNE inward-rounding false-safe (\texttt{BUG1}) & EVEX \texttt{\{rd-sae\}} + Z3 \texttt{FPSort(8,24)} & Exact $-0.5$; RNE false-safe $0.0$ rejected; EVEX sound $-1.0$ \\
+\texttt{ATK-02} & Dropped crossing-ReLU upper intercept (\texttt{BUG2}) & Lean \texttt{CF2} + DSL validator & Blocked unsound upper $-0.5 < 0$ at $x=-1$ \\
+\texttt{ATK-03} & Invalid ReLU lower slope ($\alpha = 1.5$ or $-0.2$) & Lean \texttt{CF2} + DSL validator & Both $\alpha=1.5$ and $\alpha=-0.2$ rejected fail-closed \\
+\texttt{ATK-04} & Quantized verification ignoring $\delta_q$ (\texttt{BUG3}) & Lean \texttt{CF3} + DSL validator & Naive $+0.05$ blocked; \texttt{CF3} $-0.15$ encloses true $-0.046875$ \\
+\texttt{ATK-05} & IBP wrapping explosion on $x - x$ (\texttt{BUG4}) & Lean \texttt{CF4} \texttt{RelLens} & IBP width $4.0$ collapsed to exact relational width $0.0$ \\
+\texttt{ATK-06} & Inverted interval box ($l > u$) & Lean \texttt{validate\_rejects\_inverted} + DLL/shim & Rejected fail-closed in both C++ DLL and Python shim \\
+\texttt{ATK-07} & \texttt{NaN} / $+\infty$ / $-\infty$ input or weight injection & Single-pass EVEX exponent bit-mask guard & \texttt{3/3} non-finite cases rejected fail-closed \\
+\texttt{ATK-08} & $H=120$ poisoned inactive lanes (\texttt{NaN} + $10^{20}$) & Masked \texttt{\_mm512\_maskz\_loadu\_ps} & Exact match $[-1.96875, 1.859375]$; zero tail bleed \\
+\texttt{ATK-09} & Subnormal underflow ($\pm 2^{-149} \cdot 0.5$) & Scoped \texttt{FTZ=0/DAZ=0} + EVEX \texttt{\{rd/ru-sae\}} & RNE flushes to $\pm 0.0$; EVEX preserves $\pm 1.401 \times 10^{-45}$ \\
+\texttt{ATK-10} & Negative weight lower/upper sign swap & Lean \texttt{CF1} + DSL validator & Swapped bounds rejected; EVEX exact $[-6.0, -2.0]$ \\
+\texttt{ATK-11} & Missing \texttt{sm\_89} post-compute WAR barrier & Lean \texttt{MarginAndScheduleCert} + \texttt{WF4} & \texttt{KernelGuard} \texttt{WF4} blocked WAR hazard fail-closed \\
+\texttt{ATK-12} & 1-bit tamper in \texttt{golden\_vectors.json} or cert & SHA-256 digest verifier & Both golden-file and \texttt{RobustnessCert} tampers blocked \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Table~\ref{tab:certflow_tight} reports bound tightness and quantized \texttt{CF3} certified margins on a $16 \to 32 \to 2$ MLP. \texttt{RelLens} eliminates \textbf{100.0\%} of IBP wrapping on skip cancellation ($4.000 \to 0.000$) and tightens the ResNet block by \textbf{19.45\%} ($1.958 \to 1.577$), while \texttt{DeepPoly} tightens the correlated crossing-ReLU MLP by \textbf{71.05\%} ($4.750 \to 1.375$). Across all four quantized codecs, CertFlow certifies strictly positive lower safety margins $m_{\mathrm{lo}} > 0$ (\texttt{SAFE}) ordered strictly by certified weight-error radius $\delta_q$: \texttt{FP32} ($+2.241$) $>$ \texttt{Q8\_0} ($+2.191$) $>$ \texttt{SPHERELUT\_K4} ($+1.916$) $>$ \texttt{EZ\_LATTICE\_E8} ($+1.612$) $>$ \texttt{Q4\_0} ($+1.408$).
+
+\begin{table}[!tb]
+\centering
+\renewcommand{\arraystretch}{1.07}
+\caption{Cohort~B relational bound tightness and quantized \texttt{CF3} certified safety margins ($16 \to 32 \to 2$ MLP; all codecs certified \texttt{SAFE} with zero weight-flip leaks).}
+\label{tab:certflow_tight}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\jdheadrow
+\textbf{Benchmark / Codec} & \textbf{Max $\delta_q$} & \textbf{Avg.\ Width} & \textbf{Margin $m_{\mathrm{lo}}$} & \textbf{Gain / Status} \\
+\midrule
+Skip Cancel (\texttt{RelLens} vs.\ IBP) & 0.0 & 0.000 vs.\ 4.000 & --- & \textbf{$-100.0\%$} \\
+Crossing-ReLU (\texttt{DeepPoly} vs.\ IBP) & 0.0 & 1.375 vs.\ 4.750 & --- & \textbf{$-71.05\%$} \\
+ResNet Block (\texttt{RelLens} vs.\ IBP) & 0.0 & 1.577 vs.\ 1.958 & --- & \textbf{$-19.45\%$} \\
+\midrule
+\texttt{FP32\_EXACT} & 0.00000 & 0.890 & $+2.241$ & \texttt{SAFE} \\
+\jdbestrow
+\texttt{Q8\_0} & 0.00292 & 0.976 & \textbf{$+2.191$} & \texttt{SAFE} \\
+\texttt{SPHERELUT\_K4} & 0.02470 & 1.376 & $+1.916$ & \texttt{SAFE} \\
+\texttt{EZ\_LATTICE\_E8} & 0.04632 & 1.954 & $+1.612$ & \texttt{SAFE} \\
+\texttt{Q4\_0} & 0.05294 & 2.492 & $+1.408$ & \texttt{SAFE} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Cohort C: 12-Attack Adversarial Red-Team Suite (12/12 Fail-Closed)}
+
+Table~\ref{tab:certflow_redteam} confirms all \textbf{12/12} adversarial certification attacks (\texttt{ATK-01}--\texttt{ATK-12}) are caught fail-closed in \texttt{artifacts/\allowbreak phase1\_\allowbreak report.json}.
+
+% ============================================================================
+\section{Honest Scope Boundaries and Reproducibility}
+\label{sec:boundaries}
+% ============================================================================
+
+\begin{jdcallout}{Honest Scientific \& Systems Scope Boundaries (\texttt{v1.0.0})}
+\begin{enumerate}
+  \item \textbf{Static-Only \texttt{sm\_89} PTX Certification in \texttt{v1.0.0}:} All Phase-1 execution is strictly CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, \texttt{0} GPU launches). Both \texttt{sm\_89} inline-PTX kernels (\texttt{certflow\_affine\_sm89.cu} and \texttt{certflow\_quant\_affine\_sm89.cu}) and their \texttt{KernelGuard} \texttt{WF1}--\texttt{WF5} certificates are statically certified; live GPU throughput benchmarking is deferred to GPU-enabled releases.
+  \item \textbf{Supported Layer \& Activation Surface:} \texttt{v1.0.0} formally certifies affine/linear layers, \texttt{Conv1D}, \texttt{ReLU}, \texttt{LeakyReLU}, residual skip connections (\texttt{RelLens}), and bilinear quantized weight perturbations (\texttt{Q4\_0}, \texttt{Q8\_0}, \texttt{EZ\_LATTICE\_E8}, \texttt{SPHERELUT\_K4}). Non-piecewise-linear attention primitives (\texttt{Softmax}, \texttt{LayerNorm}) and branch-and-bound complete MILP/BaB splitting are outside the \texttt{v1.0.0} certified kernel surface.
+  \item \textbf{Small-Width Dispatch Overhead:} At $H=64$, fixed C-to-Python FFI overhead compresses EVEX speedup to $2.31\times$ vs.\ row \texttt{fesetround} ($1.29\times$ vs.\ NumPy outward); full $38\times$--$411\times$ speedups materialize at realistic hidden widths $H \ge 120$.
+  \item \textbf{Formal TCB Boundary:} Pure-\texttt{Init} Lean~4.37.0 certifies the exact-rational abstract transformers, quantized bilinear bounds, masked tail algebra, and \texttt{sm\_89} schedule checker using solely \texttt{propext} (\texttt{0}~\texttt{Classical.choice}, \texttt{0}~\texttt{Quot.sound}, \texttt{0}~\texttt{sorryAx}). The compiled MSVC \texttt{AVX-512F} EVEX DLL is verified via \texttt{dumpbin} instruction audits (\texttt{64} \texttt{\{rd-sae\}} / \texttt{66} \texttt{\{ru-sae\}}), 3-way Lean enclosure parity (\texttt{143/143}), and Cohort~C red-team tests (\texttt{12/12}).
+\end{enumerate}
+\end{jdcallout}
+
+\begin{naturemethods}
+\methodssection{EVEX Disassembly Verification and Subnormal Guard Protocol}
+Because optimizing compilers can silently fold or drop floating-point rounding specifiers, CertFlow builds \texttt{csrc/\allowbreak certflow\_\allowbreak kernels.cpp} under MSVC \texttt{/O2 /arch:AVX512 /fp:strict /std:c++20} with explicit \texttt{\#pragma fp\_contract(off)} and \texttt{\#pragma fenv\_access(on)}, then audits the compiled DLL via \texttt{dumpbin /disasm} to verify \texttt{64} \texttt{\{rd-sae\}} and \texttt{66} \texttt{\{ru-sae\}} EVEX instructions and \texttt{0} \texttt{\{1to16\}} broadcast miscompilations. Each kernel entry clears the MXCSR \texttt{FTZ}/\texttt{DAZ} bits (restoring the caller state on return) so subnormal values ($\pm 2^{-149} \cdot 0.5$) round outward rather than flushing to $\pm 0.0$ (\texttt{ATK-09}).
+
+\methodssection{Quantized Weight-Error Calibration and Cohort Benchmarking}
+For each supported codec (\texttt{Q8\_0}, \texttt{SPHERELUT\_K4}, \texttt{EZ\_LATTICE\_E8}, \texttt{Q4\_0}), the per-weight error radius $\delta_q = \max_j |w_{q,j} - \widehat{w}_j|$ is computed deterministically from the quantized representation and passed into the Lean-certified \texttt{CF3} bilinear transformer. Cohort~A checks all \texttt{10} networks (\texttt{143/143} outputs) against SHA-256-sealed Lean exact-rational golden vectors (\texttt{dfdc4617...}); Cohort~B sweeps quiescent single-thread latencies across $H \in \{64, 120, 256, 512, 1024\}$ on an AMD Ryzen~7 9800X3D with \texttt{CUDA\_\allowbreak VISIBLE\_\allowbreak DEVICES="-1"}; and Cohort~C verifies \texttt{12/12} adversarial attacks fail closed.
+
+\begin{jdreportingcard}
+  \jdreportrow{Hardware \& Policy}{CPU-only (\texttt{CUDA\_VISIBLE\_DEVICES="-1"}, \texttt{0~B} GPU, \texttt{0} GPU launches); AMD Ryzen~7 9800X3D, MSVC C++20 \texttt{/O2 /arch:AVX512 /fp:strict}.}
+  \jdreportrow{Formal Proofs}{62 Pure-\texttt{Init} Lean~4.37.0 audited theorems (\texttt{propext} only, 0~\texttt{Classical.choice}, 0~\texttt{Quot.sound}, 0~\texttt{sorryAx}, 3 axiom-free \texttt{[]}), 10/10 failing neg.\ controls (\texttt{rc=1}), 12/12 Z3~\texttt{5.5.0} checks (incl.\ \texttt{FPSort(8, 24)}).}
+  \jdreportrow{EVEX \& Parity}{64 \texttt{\{rd-sae\}} + 66 \texttt{\{ru-sae\}} EVEX instructions (0 MXCSR flushes); 143/143 sound 3-way enclosures (0 inward violations); 68.85$\times$ affine ($H{=}1024$) and 411.63$\times$ \texttt{CF3} ($H{=}512$) vs.\ \texttt{fesetround}.}
+  \jdreportrow{Tightness \& Red-Team}{$-100.0\%$ skip cancellation, $-71.05\%$ crossing-ReLU, $-19.45\%$ ResNet vs.\ IBP; 4 quantized codecs certified \texttt{SAFE}; 12/12 Cohort~C attacks blocked; 2/2 \texttt{sm\_89} PTX \texttt{WF1}--\texttt{WF5} certs.}
+\end{jdreportingcard}
+
+\natavail{Reproducibility and CLI verification}{All Lean proofs, axiom audits, 10/10 negative controls, Z3~\texttt{5.5.0} proofs, EVEX DLL compilation, Cohorts~A--C, and \texttt{pytest}/\texttt{ruff}/\texttt{ty} gates reproduce strictly on CPU via \texttt{lake -d lean build}, \texttt{lake -d lean env lean -D warningAsError=true -D warn.sorry=true lean/VerifyAxioms.lean}, \texttt{uv run python proofs/symbolic/verify\_certflow\_z3.py}, \texttt{uv run python -m bench.run\_all\_cohorts}, and \texttt{CUDA\_VISIBLE\_DEVICES=-1 uv run python -m pytest -v}.}
+
+\natavail{Code, proof, and data availability}{All source code, Pure-\texttt{Init} Lean~4.37.0 proofs, negative controls, Z3 scripts, zero-flush \texttt{AVX-512F} EVEX kernels, static \texttt{sm\_89} PTX bundles, golden vectors, and sealed Cohort~A--C reports are archived at \url{https://github.com/inSeas0n/certflow-frontier} (Zenodo Version DOI \href{https://doi.org/10.5281/zenodo.25314303}{10.5281/zenodo.25314303}; Concept DOI \href{https://doi.org/10.5281/zenodo.25314302}{10.5281/zenodo.25314302}~\cite{endres2026certflow}). Code is licensed under MIT, formal proofs and artifacts under CC0-1.0, and this manuscript under CC-BY-4.0.}
+
+\natavail{Author, AI assistance, and affiliation disclaimer}{Authored by Jordan~D.\ Endres (Independent Researcher, ORCID \href{https://orcid.org/0009-0007-1081-324X}{0009-0007-1081-324X}, \url{https://jordanendres.com}). Developed with AI assistance from Gemini~4 Neon~xHigh; all 62 Lean~4.37.0 theorems, 10 failing negative controls, 12 Z3~\texttt{5.5.0} proofs, disassembly-audited \texttt{AVX-512F} EVEX binaries, and Cohort~A--C receipts were independently machine-verified by the author on CPU. This work is independent research by Jordan~D.\ Endres and is not affiliated with, endorsed by, sponsored by, or officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Preprints are self-published independent technical reports; any references to Gemini or Google products denote third-party tools used or evaluated, and all trademarks belong to their respective owners.}
+\end{naturemethods}
+
+{\footnotesize
+\begin{thebibliography}{99}
+\bibitem{gowal2019ibp}
+S.~Gowal, K.~Dvijotham, R.~Stanforth, R.~Bunel, C.~Qin, J.~Uesato, R.~Arandjelovic, T.~Mann, and P.~Kohli, ``Scalable verified training for provably robust image classification,'' in \emph{ICCV}, 2019, pp.~4842--4851.
+
+\bibitem{singh2019deeppoly}
+G.~Singh, T.~Gehr, M.~P\"{u}schel, and M.~Vechev, ``An abstract domain for certifying neural networks,'' \emph{Proc.\ ACM Program.\ Lang.}, vol.~3, no.~POPL, pp.~1--30, 2019.
+
+\bibitem{zhang2018crown}
+H.~Zhang, T.-W. Weng, P.-Y. Chen, C.-J. Hsieh, and L.~Daniel, ``Efficient neural network robustness certification with general activation functions,'' in \emph{NeurIPS}, 2018, pp.~4939--4948.
+
+\bibitem{xu2020autolirpa}
+K.~Xu, Z.~Shi, H.~Zhang, Y.~Wang, K.-W. Chang, M.~Huang, B.~Kailkhura, X.~Lin, and C.-J. Hsieh, ``Automatic perturbation analysis for scalable certified robustness and beyond,'' in \emph{NeurIPS}, 2020, pp.~1129--1141.
+
+\bibitem{jia2021exploiting}
+K.~Jia and M.~Rinard, ``Exploiting verified neural networks via floating point numerical error,'' in \emph{Static Analysis Symposium (SAS)}, LNCS vol.~12913, Springer, 2021, pp.~191--205.
+
+\bibitem{zhao2022sound}
+Y.~Zhao, C.~Zhang, and Z.~Wang, ``Soundness of floating-point neural network verification via directed rounding,'' in \emph{CAV}, Springer, 2022.
+
+\bibitem{ieee754_2019}
+IEEE, ``IEEE Standard for Floating-Point Arithmetic (IEEE Std 754-2019),'' IEEE Computer Society, 2019.
+
+\bibitem{demoura2021lean4}
+L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and programming language,'' in \emph{CADE-28}, LNCS vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{demoura2008z3}
+L.~de~Moura and N.~Bj{\o}rner, ``Z3: An efficient SMT solver,'' in \emph{TACAS}, LNCS vol.~4963, Springer, 2008, pp.~337--340.
+
+\bibitem{endres2026reltaylor}
+J.~D. Endres, ``RelTaylor-FP: Proof-Carrying IEEE-754 Verification and Automated EFT Numerical Repair,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25274884.
+
+\bibitem{endres2026kernelguard}
+J.~D. Endres, ``KernelGuard: Static Data-Race-Free Barrier Verification (\texttt{WF1}--\texttt{WF5}) for GPU Shared-Memory Kernels,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25271728.
+
+\bibitem{endres2026certflow}
+J.~D. Endres, ``CertFlow (\texttt{v1.0.0}): Proof-Carrying Outward-Rounded \& Quantized DNN Certifier Compiler,'' Zenodo, Dec.\ 2026, doi:10.5281/zenodo.25314303.
+\end{thebibliography}
+}
+
+\balance
+\end{document}
