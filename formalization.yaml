@@ -1,0 +1,306 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "CertFlow: Proof-Carrying Outward-Rounded & Quantized DNN Certifier Compiler"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib) formalization proving all five core CertFlow
+    theorem families (CF1-CF5, AVX-512F masked non-multiple tails, static sm_89 PTX KernelGuard
+    WF1-WF5 schedule DRF, and constructive non-vacuity inhabitation; 28 audited headline theorems
+    in Challenge.lean, 62 total audited public theorems across 5 modules): constructive exact
+    rationals, fail-closed inverted-interval guards, and split-sign outward-rounded affine
+    soundness (CF1, closing BUG1), DeepPoly crossing-ReLU and LeakyReLU triangle relaxations
+    (CF2, closing BUG2), bilinear quantized weight-perturbation enclosures for Q4_0, Q8_0,
+    EZ_LATTICE_E8, and SPHERELUT_K4 (CF3, closing BUG3), symbolic linear back-substitution,
+    RelLens exact residual skip cancellation, and Conv1D window lowering (CF4, closing BUG4),
+    and multi-layer inductive soundness, positive outward margin safety (CF5), H=120 AVX-512F
+    masked-tail zero-garbage exactness, and static KernelGuard WF1-WF5 RAW+WAR barrier safety.
+    Restated and axiom-pinned in lean/Challenge.lean (28 audited theorems, strictly <= {propext}
+    with 3 zero-axiom and 25 propext-only, 0 Classical.choice, 0 Quot.sound, 0 sorryAx,
+    0 native_decide), independently replayed end-to-end across 5 kernels (Lean 4.37.0,
+    leanchecker-paranoid, nanoda_bin, con-leche, con-ron) and paired with 10 failing negative
+    controls (lean/neg/) and 12 Z3 5.5.0 QF_NRA + IEEE-754 FP(8, 24) checks.
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.LG"
+    - "cs.PL"
+  msc2020:
+    - "68V15"
+    - "68T07"
+    - "65G40"
+    - "68N20"
+
+sources:
+  - title: "CertFlow: A Proof-Carrying Outward-Rounded and Quantized Deep Neural Network Certifier Compiler Using Pure-Init Lean 4.37.0, RelLens Back-Substitution, and Zero-Flush AVX-512F EVEX Rounding"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25314303"
+    type: "article"
+    location: "Section 2 (Theorems 1-3 and Table 1 Complete Formal Verification Inventory)"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "participated"
+    note: "Concept DOI: https://doi.org/10.5281/zenodo.25314302; manuscript source at paper/main.tex."
+
+related_formalizations:
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with Patrick Hayden's Palomar minimal-import Challenge.lean,
+      formalization.yaml (v0.4), and comparator.json verification convention (arXiv:2611.21749);
+      mathematically independent outward-rounded and quantized DNN certification development
+      using Pure-Init Lean 4.37.0 with zero Mathlib.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon xHigh"
+      framework: "Antigravity"
+      tool_setup: "Pure-Init Lean 4.37.0 Lake build, #guard_msgs exact axiom pinning, 10/10 negative controls, 12/12 Z3 5.5.0 checks, and agy-verify 5-kernel replay"
+      cost:
+        hardware: "CPU-only Lean 4.37.0 verification (0 B GPU)"
+  notes: >-
+    Research direction, proof architecture, and verification gates were directed and reviewed by
+    Jordan D. Endres with AI assistance from Gemini 4 Neon xHigh; all Lean 4.37.0 theorems,
+    negative controls, Z3 5.5.0 checks, and independent external kernel replays
+    (leanchecker-paranoid, nanoda_bin, con-leche, con-ron) were independently machine-checked.
+    Independent research by Jordan D. Endres; not affiliated with, endorsed by, sponsored by, or
+    officially connected to Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 9 positive Pure-Init Lean 4.37.0 files (5 core modules under lean/CertFlow/,
+    CertFlow.lean umbrella, Challenge.lean, VerifyAxioms.lean, and EmitGoldenVectors.lean; 62
+    audited public theorems total, 0 sorry, 0 Mathlib) and 10 failing negative controls
+    (lean/neg/neg_01..neg_10.lean). The minimal-import Challenge.lean audits all 28 headline
+    CF1-CF5, AVX-512F tail, KernelGuard WF1-WF5, and inhabitation/refinement theorems (3
+    zero-axiom, 25 propext-only; 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "lake -d lean build && agy-verify publish-audit --repos certflow-frontier --paranoid --palomar-ready --check-ux --pretty"
+  main_results:
+    - declaration: "CertFlow.RatInterval.validate_rejects_inverted"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.RatInterval.outward_preserves_contains"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.RatInterval.cf1_split_sign_affine_sound"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.RatInterval.cf1_outward_affine_sound"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.RatInterval.cf1_dot_affine_sound"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf2_deeppoly_relu_triangle_sound"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.leaky_relu_triangle_sound"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.backsub_scalar_sound"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf4_rellens_skip_cancellation"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.conv1d_lowering_sound"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_quantized_bilinear_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_outward_quantized_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_quant_dot_affine_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_q4_0_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_q8_0_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_ez_lattice_e8_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf3_spherelut_k4_sound"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.multi_layer_inductive_sound"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf5_positive_outward_margin"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.cf5_all_competitors_safe"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.avx512_maskz_tail_ignores_garbage"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.avx512_h120_chunk_decomp"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.checkKernelGuardWF_sound"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.wf1_rejects_rn_add"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.wf4_rejects_missing_war_barrier"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.inhabit_cf4_rellens_witness"
+      file: "lean/CertFlow/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms: []
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.inhabit_kernelguard_sm89_witness"
+      file: "lean/CertFlow/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+    - declaration: "CertFlow.reduceInterval_preserves_contains"
+      file: "lean/CertFlow/InhabitationAndRefinement.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+      comparator_config: "comparator.json"
+
+fidelity:
+  divergences: >-
+    All 28 audited headline theorems in lean/Challenge.lean (and all 62 public theorems across the
+    5 untouched published v1.0.0 Lean 4.37.0 proof modules) are 100% Pure-Init constructive Lean
+    4.37.0 (0 Mathlib, 0 sorryAx, 0 Classical.choice, 0 Quot.sound, 0 native_decide, 0 grind),
+    with 3 zero-axiom theorems and 25 theorems depending solely on propext. IEEE-754 FPSort(8, 24)
+    directed-rounding and subnormal bug witnesses (BUG1-BUG4) are verified separately by Z3 5.5.0
+    (12/12 in proofs/symbolic/verify_certflow_z3.py), while the compiled MSVC C++20 AVX-512F EVEX
+    DLL (64 {rd-sae} + 66 {ru-sae} instructions), static sm_89 PTX bundles, 143/143 3-way
+    enclosure parity checks, and 12/12 Cohort C red-team tests are separately SHA-256 pinned and
+    not claimed as Lean theorems.
+
+review:
+  status: "author-verified"
+  notes: >-
+    Verified end-to-end via Pure-Init Lean 4.37.0 Lake build (19 jobs, 0 sorry), strict
+    Challenge.lean #guard_msgs exact axiom pinning (28/28 theorems <= {propext}, 0 Classical.choice,
+    0 Quot.sound), VerifyAxioms.lean (62/62 public theorems), isolated temp-file T2-HN1
+    axiom-pollution rejection test, 10/10 failing negative controls (lean/neg/), CPU-only pytest
+    and Z3 5.5.0 verification (0 B GPU), and agy-verify publish-audit --paranoid --palomar-ready
+    --check-ux passing all 5 kernels (lean-kernel-challenge, leanchecker-paranoid, nanoda_bin,
+    con-leche, con-ron).
+
+alignment:
+  namespace: "CertFlow"
+  statements:
+    - source: "Paper Theorem 1 (CF1 Outward-Rounded Split-Sign Affine & Fail-Closed Intervals)"
+      lean: "CertFlow.RatInterval.{validate_rejects_inverted,outward_preserves_contains,cf1_split_sign_affine_sound,cf1_outward_affine_sound,cf1_dot_affine_sound}"
+      file: "lean/CertFlow/OutwardInterval.lean"
+      status: "Proved"
+    - source: "Paper Theorem 1 & 2 (CF2 DeepPoly/LeakyReLU Triangles, CF4 RelLens Cancellation & Conv1D)"
+      lean: "CertFlow.{cf2_deeppoly_relu_triangle_sound,leaky_relu_triangle_sound,backsub_scalar_sound,cf4_rellens_skip_cancellation,conv1d_lowering_sound}"
+      file: "lean/CertFlow/DeepPolyAndRelLens.lean"
+      status: "Proved"
+    - source: "Paper Theorem 2 (CF3 Quantized Bilinear Weight-Perturbation Enclosures: Q4_0, Q8_0, E8, K(4))"
+      lean: "CertFlow.{cf3_quantized_bilinear_sound,cf3_outward_quantized_sound,cf3_quant_dot_affine_sound,cf3_q4_0_sound,cf3_q8_0_sound,cf3_ez_lattice_e8_sound,cf3_spherelut_k4_sound}"
+      file: "lean/CertFlow/QuantizedWeightBounds.lean"
+      status: "Proved"
+    - source: "Paper Theorem 3 (CF5 Inductive Margin Safety, H=120 AVX-512F Masked Tail & KernelGuard WF1-WF5)"
+      lean: "CertFlow.{multi_layer_inductive_sound,cf5_positive_outward_margin,cf5_all_competitors_safe,avx512_maskz_tail_ignores_garbage,avx512_h120_chunk_decomp,checkKernelGuardWF_sound,wf1_rejects_rn_add,wf4_rejects_missing_war_barrier}"
+      file: "lean/CertFlow/MarginAndScheduleCert.lean"
+      status: "Proved"
+    - source: "Paper Table 1 (Constructive Non-Vacuity Inhabitation & Executable Refinement Oracle)"
+      lean: "CertFlow.{inhabit_cf4_rellens_witness,inhabit_kernelguard_sm89_witness,reduceInterval_preserves_contains}"
+      file: "lean/CertFlow/InhabitationAndRefinement.lean"
+      status: "Proved"
